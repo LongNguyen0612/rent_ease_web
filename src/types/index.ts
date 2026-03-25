@@ -85,3 +85,31 @@ export interface LandlordSettings {
   electric_price_per_unit: number;
   water_price_per_unit: number;
 }
+
+export interface OrganizationSummary {
+  id: string;
+  name: string;
+  slug: string;
+  address: string | null;
+  room_count: number;
+  tenant_count: number;
+  created_at: string;
+}
+
+export interface OrganizationDetail extends OrganizationSummary {
+  phone: string | null;
+  electric_price_per_unit: number;
+  water_price_per_unit: number;
+  bank_account_number: string;
+  bank_name: string;
+  landlords: UserSummary[];
+}
+
+export interface UserSummary {
+  id: string;
+  phone_number: string;
+  name: string;
+  role: "global" | "landlord" | "tenant";
+  org_id: string | null;
+  created_at: string;
+}
