@@ -19,7 +19,7 @@ const phoneSchema = z.object({
     .string()
     .min(1, "Phone number is required")
     .regex(
-      /^(0\d{9}|\+84\d{9})$/,
+      /^(0\d{9}|\+84\d{9}|admin)$/,
       "Enter a valid Vietnamese phone number (0xxxxxxxxx or +84xxxxxxxxx)",
     ),
 });
@@ -52,7 +52,9 @@ export default function LoginPage() {
   // Redirect if already authenticated
   const redirectByRole = useCallback(
     (r: string | null) => {
-      if (r === "landlord") {
+      if (r === "global") {
+        router.replace("/admin");
+      } else if (r === "landlord") {
         router.replace("/dashboard");
       } else if (r === "tenant") {
         router.replace("/tenant");
@@ -119,8 +121,8 @@ export default function LoginPage() {
         phone_number: phoneNumber,
         password: data.password,
       });
-      const { access_token, role: userRole } = res.data;
-      setAuth(access_token, userRole);
+      const { access_token, role: userRole, org_id } = res.data;
+      setAuth(access_token, userRole, org_id);
       redirectByRole(userRole);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { detail?: string } } };
@@ -140,8 +142,8 @@ export default function LoginPage() {
         phone_number: phoneNumber,
         password: data.password,
       });
-      const { access_token, role: userRole } = res.data;
-      setAuth(access_token, userRole);
+      const { access_token, role: userRole, org_id } = res.data;
+      setAuth(access_token, userRole, org_id);
       redirectByRole(userRole);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { detail?: string } } };
@@ -186,7 +188,7 @@ export default function LoginPage() {
   );
 
   const buttonClasses =
-    "flex w-full min-h-[48px] items-center justify-center rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+    "flex w-full min-h-[48px] items-center justify-center rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
   // Title and description per phase
   const phaseTitle = () => {
@@ -228,7 +230,7 @@ export default function LoginPage() {
           id="password"
           type={showPassword ? "text" : "password"}
           placeholder={t("login.passwordPlaceholder")}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+          className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 pr-10 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
           disabled={isLoading}
           {...formRegister}
         />
@@ -254,7 +256,7 @@ export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="absolute right-4 top-4"><LanguageToggle /></div>
-      <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-md">
+      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
         {/* Logo */}
         <div className="mb-6 flex flex-col items-center">
           <Image src="/logo.png" alt="LK Housing" width={80} height={80} className="rounded-lg" />
@@ -299,7 +301,7 @@ export default function LoginPage() {
                 id="phone_number"
                 type="tel"
                 placeholder="0912345678"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
                 disabled={isLoading}
                 {...phoneForm.register("phone_number")}
               />

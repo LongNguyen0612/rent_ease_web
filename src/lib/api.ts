@@ -29,6 +29,7 @@ api.interceptors.response.use(
     ) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
+      localStorage.removeItem("org_id");
       window.location.href = "/login";
     }
     return Promise.reject(error);

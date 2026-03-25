@@ -10,7 +10,9 @@ export default function Home() {
     const token = localStorage.getItem("token");
     const role = localStorage.getItem("role");
     if (token) {
-      if (role === "tenant") {
+      if (role === "global") {
+        router.replace("/admin");
+      } else if (role === "tenant") {
         router.replace("/tenant");
       } else {
         router.replace("/dashboard");
