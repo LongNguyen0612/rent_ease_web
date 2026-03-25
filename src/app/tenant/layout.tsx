@@ -11,11 +11,12 @@ import {
   ArrowRightOnRectangleIcon,
   ChevronDownIcon,
   BookOpenIcon,
+  BuildingOffice2Icon,
 } from "@heroicons/react/24/outline";
-import Image from "next/image";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLocaleStore } from "@/stores/locale-store";
 import LanguageToggle from "@/components/LanguageToggle";
+import api from "@/lib/api";
 
 interface NavTab {
   key: string;
@@ -40,6 +41,8 @@ export default function TenantLayout({
   const { t } = useLocaleStore();
   const [hydrated, setHydrated] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [orgName, setOrgName] = useState<string>("");
+  const [orgLogoUrl, setOrgLogoUrl] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,6 +59,20 @@ export default function TenantLayout({
       router.replace("/login");
     }
   }, [hydrated, router]);
+
+  // Fetch org info for branding
+  useEffect(() => {
+    if (!hydrated) return;
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    api
+      .get<{ name: string; logo_url: string | null }>("/api/tenants/org-info")
+      .then((res) => {
+        setOrgName(res.data.name ?? "");
+        setOrgLogoUrl(res.data.logo_url ?? null);
+      })
+      .catch(() => {});
+  }, [hydrated]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -108,8 +125,12 @@ export default function TenantLayout({
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           {/* Brand */}
           <div className="flex items-center gap-2">
-            <Image src="/logo.png" alt="LK Housing" width={32} height={32} className="rounded" />
-            <span className="text-xl font-bold text-primary-600">LK Housing</span>
+            {orgLogoUrl ? (
+              <img src={orgLogoUrl} alt={orgName} width={32} height={32} className="rounded object-cover" />
+            ) : (
+              <BuildingOffice2Icon className="h-8 w-8 text-primary-500" />
+            )}
+            {orgName && <span className="text-xl font-bold text-primary-600">{orgName}</span>}
           </div>
 
           {/* Tabs */}
