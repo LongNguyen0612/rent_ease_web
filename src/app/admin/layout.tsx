@@ -48,22 +48,26 @@ export default function AdminLayout({
   const [hydrated, setHydrated] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
 
+  // Skip layout for /admin/login
+  const isLoginPage = pathname === "/admin/login";
+
   useEffect(() => {
+    if (isLoginPage) return;
     hydrateAuth();
     hydrateSidebar();
     setHydrated(true);
-  }, [hydrateAuth, hydrateSidebar]);
+  }, [hydrateAuth, hydrateSidebar, isLoginPage]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (isLoginPage || !hydrated) return;
     const token = localStorage.getItem("token");
     const storedRole = localStorage.getItem("role");
     if (!token) {
-      router.replace("/login");
+      router.replace("/admin/login");
     } else if (storedRole !== "global") {
-      router.replace("/login");
+      router.replace("/admin/login");
     }
-  }, [hydrated, router]);
+  }, [hydrated, router, isLoginPage]);
 
   useEffect(() => {
     closeMobile();
@@ -71,8 +75,13 @@ export default function AdminLayout({
 
   const handleLogout = useCallback(() => {
     clearAuth();
-    router.replace("/login");
+    router.replace("/admin/login");
   }, [clearAuth, router]);
+
+  // Render login page without sidebar
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
 
   if (!hydrated) {
     return (

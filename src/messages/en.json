@@ -33,7 +33,9 @@
     "selectOrg": "Select Your Organization",
     "selectOrgDesc": "Choose your organization to sign in",
     "noOrgsAvailable": "No organizations available.",
-    "failedLoadOrgs": "Failed to load organizations."
+    "failedLoadOrgs": "Failed to load organizations.",
+    "enterPhoneToStart": "Enter your phone number to get started",
+    "noOrgAssigned": "Your account is not assigned to any organization. Contact your landlord."
   },
   "nav": {
     "rooms": "Rooms",
@@ -393,7 +395,9 @@
     "uploading": "Uploading...",
     "logoUploaded": "Logo uploaded successfully!",
     "failedUploadLogo": "Failed to upload logo. Try again.",
-    "logoRequirements": "JPG or PNG, max 2MB"
+    "logoRequirements": "JPG or PNG, max 2MB",
+    "loginDesc": "Sign in to manage all organizations",
+    "notGlobalAdmin": "This account is not a global admin"
   },
   "common": {
     "cancel": "Cancel",

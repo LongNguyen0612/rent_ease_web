@@ -33,7 +33,9 @@
     "selectOrg": "Chọn tổ chức của bạn",
     "selectOrgDesc": "Chọn tổ chức để đăng nhập",
     "noOrgsAvailable": "Không có tổ chức nào.",
-    "failedLoadOrgs": "Không thể tải danh sách tổ chức."
+    "failedLoadOrgs": "Không thể tải danh sách tổ chức.",
+    "enterPhoneToStart": "Nhập số điện thoại để bắt đầu",
+    "noOrgAssigned": "Tài khoản chưa được gán vào tổ chức nào. Liên hệ chủ trọ."
   },
   "nav": {
     "rooms": "Phòng",
@@ -393,7 +395,9 @@
     "uploading": "Đang tải...",
     "logoUploaded": "Tải logo thành công!",
     "failedUploadLogo": "Tải logo thất bại. Thử lại.",
-    "logoRequirements": "JPG hoặc PNG, tối đa 2MB"
+    "logoRequirements": "JPG hoặc PNG, tối đa 2MB",
+    "loginDesc": "Đăng nhập để quản lý tất cả tổ chức",
+    "notGlobalAdmin": "Tài khoản này không phải quản trị viên"
   },
   "common": {
     "cancel": "Hủy",

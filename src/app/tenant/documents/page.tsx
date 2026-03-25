@@ -123,8 +123,8 @@ function DocumentGroup({
   };
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3">
+    <div className="rounded-xl bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3">
         <h3 className="text-sm font-semibold text-gray-800">{label}</h3>
         <label className="cursor-pointer">
           <input
@@ -135,7 +135,7 @@ function DocumentGroup({
             onChange={handleUpload}
             disabled={uploading}
           />
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary-700 disabled:opacity-50">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary-700 disabled:opacity-50">
             <ArrowUpTrayIcon className="h-3.5 w-3.5" />
             {t("tenantDocuments.upload")}
           </span>
@@ -245,7 +245,7 @@ export default function TenantDocumentsPage() {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
         {error}
       </div>
     );

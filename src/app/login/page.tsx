@@ -2,42 +2,44 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { BuildingOffice2Icon } from "@heroicons/react/24/solid";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { HomeModernIcon } from "@heroicons/react/24/solid";
 import api from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLocaleStore } from "@/stores/locale-store";
 import LanguageToggle from "@/components/LanguageToggle";
 
-interface OrgInfo {
-  name: string;
-  slug: string;
-  logo_url: string | null;
-}
+const phoneSchema = z.object({
+  phone_number: z
+    .string()
+    .min(1, "Phone number is required")
+    .regex(
+      /^(0\d{9}|\+84\d{9})$/,
+      "Enter a valid Vietnamese phone number",
+    ),
+});
+
+type PhoneFormData = z.infer<typeof phoneSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
   const { isAuthenticated, role, hydrate } = useAuthStore();
-  const { t } = useLocaleStore();
+  const { t, te } = useLocaleStore();
 
-  const [orgs, setOrgs] = useState<OrgInfo[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Hydrate auth state from localStorage on mount
   useEffect(() => {
     hydrate();
   }, [hydrate]);
 
-  // Redirect if already authenticated
   const redirectByRole = useCallback(
     (r: string | null) => {
-      if (r === "global") {
-        router.replace("/admin");
-      } else if (r === "landlord") {
-        router.replace("/dashboard");
-      } else if (r === "tenant") {
-        router.replace("/tenant");
-      }
+      if (r === "global") router.replace("/admin");
+      else if (r === "landlord") router.replace("/dashboard");
+      else if (r === "tenant") router.replace("/tenant");
     },
     [router],
   );
@@ -48,105 +50,112 @@ export default function LoginPage() {
     }
   }, [isAuthenticated, role, redirectByRole]);
 
-  // Fetch org list
-  useEffect(() => {
-    const fetchOrgs = async () => {
-      try {
-        const res = await api.get("/api/org/list");
-        setOrgs(res.data);
-      } catch {
-        setError(t("login.failedLoadOrgs"));
-      } finally {
-        setLoading(false);
+  const phoneForm = useForm<PhoneFormData>({
+    resolver: zodResolver(phoneSchema),
+    defaultValues: { phone_number: "" },
+  });
+
+  const handleCheckPhone = async (data: PhoneFormData) => {
+    setApiError(null);
+    setIsLoading(true);
+    try {
+      const res = await api.post("/api/auth/check-phone", {
+        phone_number: data.phone_number,
+      });
+      const { exists, role: userRole, org_slug } = res.data;
+
+      if (!exists) {
+        setApiError(t("login.phoneNotFound"));
+        return;
       }
-    };
-    fetchOrgs();
-  }, [t]);
+
+      // Global admin → redirect to /admin/login with phone pre-filled
+      if (userRole === "global") {
+        router.push(`/admin/login?phone=${encodeURIComponent(data.phone_number)}`);
+        return;
+      }
+
+      // Landlord or tenant → redirect to /{org_slug}/login with phone pre-filled
+      if (org_slug) {
+        router.push(`/${org_slug}/login?phone=${encodeURIComponent(data.phone_number)}`);
+      } else {
+        setApiError(t("login.noOrgAssigned"));
+      }
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { detail?: string } } };
+      setApiError(
+        te(error.response?.data?.detail) || t("login.phoneNotFound"),
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const spinner = (
+    <svg
+      className="h-5 w-5 animate-spin text-white"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+    </svg>
+  );
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="absolute right-4 top-4">
-        <LanguageToggle />
-      </div>
+      <div className="absolute right-4 top-4"><LanguageToggle /></div>
       <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-        {/* Header */}
+        {/* Logo */}
         <div className="mb-6 flex flex-col items-center">
-          <BuildingOffice2Icon className="h-16 w-16 text-primary-600" />
+          <HomeModernIcon className="h-16 w-16 text-primary-500" />
           <h1 className="mt-3 text-2xl font-bold text-primary-600">
-            {t("login.selectOrg")}
+            RoomPilot
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            {t("login.selectOrgDesc")}
+          <p className="mt-1 text-center text-sm text-gray-500">
+            {t("login.enterPhoneToStart")}
           </p>
         </div>
 
-        {/* Loading */}
-        {loading && (
-          <div className="flex justify-center py-8">
-            <svg
-              className="h-8 w-8 animate-spin text-primary-600"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-              />
-            </svg>
-          </div>
-        )}
-
         {/* Error */}
-        {error && (
-          <p className="mb-4 rounded-md bg-red-50 p-3 text-center text-sm text-red-600">
-            {error}
+        {apiError && (
+          <p className="mb-4 rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
+            {apiError}
           </p>
         )}
 
-        {/* Org cards */}
-        {!loading && !error && orgs.length === 0 && (
-          <p className="text-center text-sm text-gray-500">
-            {t("login.noOrgsAvailable")}
-          </p>
-        )}
-
-        {!loading && orgs.length > 0 && (
-          <div className="space-y-3">
-            {orgs.map((org) => (
-              <button
-                key={org.slug}
-                onClick={() => router.push(`/${org.slug}/login`)}
-                className="flex w-full items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 text-left transition hover:border-primary-300 hover:bg-primary-50 hover:shadow-sm"
-              >
-                {org.logo_url ? (
-                  <img
-                    src={org.logo_url}
-                    alt={org.name}
-                    className="h-12 w-12 rounded-lg object-cover"
-                  />
-                ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary-100">
-                    <BuildingOffice2Icon className="h-7 w-7 text-primary-600" />
-                  </div>
-                )}
-                <div>
-                  <p className="font-semibold text-gray-800">{org.name}</p>
-                  <p className="text-sm text-gray-500">/{org.slug}/login</p>
-                </div>
-              </button>
-            ))}
+        {/* Phone form */}
+        <form onSubmit={phoneForm.handleSubmit(handleCheckPhone)}>
+          <div className="mb-4">
+            <label
+              htmlFor="phone_number"
+              className="mb-1 block text-sm font-medium text-gray-700"
+            >
+              {t("login.phoneLabel")}
+            </label>
+            <input
+              id="phone_number"
+              type="tel"
+              placeholder="0912345678"
+              className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2.5 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
+              disabled={isLoading}
+              {...phoneForm.register("phone_number")}
+            />
+            {phoneForm.formState.errors.phone_number && (
+              <p className="mt-1 text-sm text-red-600">
+                {phoneForm.formState.errors.phone_number.message}
+              </p>
+            )}
           </div>
-        )}
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="flex w-full min-h-[48px] items-center justify-center rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isLoading ? spinner : t("login.continue")}
+          </button>
+        </form>
       </div>
     </div>
   );

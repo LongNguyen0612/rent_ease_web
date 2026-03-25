@@ -22,11 +22,21 @@ import type { Bill } from "@/types";
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
 
-interface QrData {
-  bill_id: string;
+interface BankAccount {
+  landlord_id: string;
   bank_account_number: string;
   bank_name: string;
   landlord_name: string;
+}
+
+interface QrData {
+  bill_id: string;
+  bank_accounts: BankAccount[];
+  selected: {
+    bank_account_number: string;
+    bank_name: string;
+    landlord_name: string;
+  };
   amount: number;
   transfer_content: string;
 }
@@ -47,15 +57,11 @@ interface UploadProofResult {
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-function fmt(n: number | string): string {
-  return Number(n).toLocaleString();
-}
-
-function buildVietQrUrl(qr: QrData): string {
-  const amount = Math.round(Number(qr.amount));
-  const content = encodeURIComponent(qr.transfer_content);
-  const accountName = encodeURIComponent(qr.landlord_name);
-  return `https://img.vietqr.io/image/${qr.bank_name}-${qr.bank_account_number}-compact2.jpg?amount=${amount}&addInfo=${content}&accountName=${accountName}`;
+function buildVietQrUrl(bank: { bank_name: string; bank_account_number: string; landlord_name: string }, amount: number, transferContent: string): string {
+  const amt = Math.round(amount);
+  const content = encodeURIComponent(transferContent);
+  const accountName = encodeURIComponent(bank.landlord_name);
+  return `https://img.vietqr.io/image/${bank.bank_name}-${bank.bank_account_number}-compact2.jpg?amount=${amt}&addInfo=${content}&accountName=${accountName}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -122,7 +128,7 @@ function CashConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/40" onClick={onCancel} />
-      <div className="relative z-10 w-full max-w-sm rounded-lg bg-white p-6 shadow-xl">
+      <div className="relative z-10 w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
         <h3 className="text-lg font-semibold text-gray-800">
           {t("pay.confirmCashPayment")}
         </h3>
@@ -133,14 +139,14 @@ function CashConfirmDialog({
           <button
             onClick={onCancel}
             disabled={loading}
-            className="flex-1 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+            className="flex-1 rounded-lg border-0 ring-1 ring-inset ring-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
           >
             {t("pay.cancel")}
           </button>
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="flex-1 rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
+            className="flex-1 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-50"
           >
             {loading ? t("pay.marking") : t("pay.confirm")}
           </button>
@@ -157,7 +163,7 @@ function CashConfirmDialog({
 export default function TenantPayPage() {
   const params = useParams();
   const router = useRouter();
-  const { t } = useLocaleStore();
+  const { t, n } = useLocaleStore();
   const billId = params.billId as string;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -175,6 +181,7 @@ export default function TenantPayPage() {
   const [showBankTransfer, setShowBankTransfer] = useState(false);
   const [qrData, setQrData] = useState<QrData | null>(null);
   const [qrLoading, setQrLoading] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<BankAccount | null>(null);
 
   // Upload proof
   const [proofFile, setProofFile] = useState<File | null>(null);
@@ -323,7 +330,7 @@ export default function TenantPayPage() {
           <ArrowLeftIcon className="h-4 w-4" />
           {t("pay.backToBills")}
         </button>
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
       </div>
@@ -333,7 +340,7 @@ export default function TenantPayPage() {
   if (cashSuccess) {
     return (
       <div className="mx-auto max-w-lg">
-        <div className="rounded-lg border border-green-200 bg-green-50 p-6 text-center">
+        <div className="rounded-xl bg-green-50 p-6 text-center shadow-sm">
           <CheckCircleIcon className="mx-auto mb-2 h-12 w-12 text-green-600" />
           <p className="text-lg font-semibold text-green-800">
             {t("pay.paymentMarked")}
@@ -359,10 +366,10 @@ export default function TenantPayPage() {
 
       {/* Bill Amount */}
       {bill && (
-        <div className="rounded-lg border-2 border-primary-200 bg-primary-50 p-6 text-center">
+        <div className="rounded-xl bg-primary-50 p-6 text-center shadow-sm">
           <p className="text-sm font-medium text-primary-600">{t("pay.amountDue")}</p>
           <p className="mt-1 text-3xl font-bold text-primary-700">
-            {fmt(bill.total_amount)} VND
+            {n(bill.total_amount)} VND
           </p>
           <p className="mt-1 text-sm text-primary-500">
             {bill.billing_month} &middot; Room {bill.room_number}
@@ -372,7 +379,7 @@ export default function TenantPayPage() {
 
       {/* Error banner */}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -384,7 +391,7 @@ export default function TenantPayPage() {
           <button
             onClick={() => setShowCashDialog(true)}
             disabled={bill?.status !== "UNPAID"}
-            className="flex w-full items-center gap-4 rounded-lg border-2 border-green-200 bg-white p-5 text-left transition hover:border-green-400 hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center gap-4 rounded-xl bg-white p-5 text-left shadow-sm ring-1 ring-inset ring-gray-100 transition hover:ring-green-300 hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-100">
               <BanknotesIcon className="h-6 w-6 text-green-600" />
@@ -401,7 +408,7 @@ export default function TenantPayPage() {
           <button
             onClick={handleBankTransfer}
             disabled={bill?.status !== "UNPAID"}
-            className="flex w-full items-center gap-4 rounded-lg border-2 border-blue-200 bg-white p-5 text-left transition hover:border-blue-400 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center gap-4 rounded-xl bg-white p-5 text-left shadow-sm ring-1 ring-inset ring-gray-100 transition hover:ring-blue-300 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100">
               <CreditCardIcon className="h-6 w-6 text-blue-600" />
@@ -444,16 +451,54 @@ export default function TenantPayPage() {
             </div>
           )}
 
-          {qrData && !qrLoading && (
+          {/* Bank account selection */}
+          {qrData && !qrLoading && !selectedBank && (
+            <div className="rounded-xl bg-white p-5 shadow-sm">
+              <h3 className="mb-4 text-base font-semibold text-gray-800">
+                {t("pay.selectBankAccount")}
+              </h3>
+              <div className="space-y-3">
+                {qrData.bank_accounts.map((bank) => (
+                  <button
+                    key={bank.landlord_id}
+                    type="button"
+                    onClick={() => setSelectedBank(bank)}
+                    className="flex w-full items-center gap-4 rounded-xl p-4 text-left ring-1 ring-inset ring-gray-200 transition hover:bg-primary-50 hover:ring-primary-300"
+                  >
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
+                      {bank.bank_name}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-gray-900">{bank.landlord_name}</p>
+                      <p className="text-xs text-gray-500">{bank.bank_name} — {bank.bank_account_number}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* QR code for selected bank */}
+          {qrData && !qrLoading && selectedBank && (
             <>
+              {/* Change bank button */}
+              <button
+                type="button"
+                onClick={() => setSelectedBank(null)}
+                className="mb-2 inline-flex items-center gap-1.5 text-sm text-primary-600 hover:underline"
+              >
+                <ArrowLeftIcon className="h-4 w-4" />
+                {t("pay.changeBank")}
+              </button>
+
               {/* QR Code Image */}
-              <div className="rounded-lg border border-blue-200 bg-white p-6 text-center">
+              <div className="rounded-xl bg-white p-6 text-center shadow-sm">
                 <h3 className="mb-4 text-base font-semibold text-gray-800">
                   {t("pay.scanQrToPay")}
                 </h3>
                 <div className="mx-auto mb-4 flex items-center justify-center">
                   <Image
-                    src={buildVietQrUrl(qrData)}
+                    src={buildVietQrUrl(selectedBank, qrData.amount, qrData.transfer_content)}
                     alt="VietQR Payment Code"
                     width={280}
                     height={280}
@@ -464,7 +509,7 @@ export default function TenantPayPage() {
               </div>
 
               {/* Bank details */}
-              <div className="rounded-lg border border-gray-200 bg-white p-5">
+              <div className="rounded-xl bg-white p-5 shadow-sm">
                 <h3 className="mb-3 text-sm font-semibold text-gray-700">
                   {t("pay.bankTransferDetails")}
                 </h3>
@@ -473,21 +518,21 @@ export default function TenantPayPage() {
                     <div>
                       <p className="text-xs text-gray-500">{t("pay.bankNameLabel")}</p>
                       <p className="text-sm font-medium text-gray-900">
-                        {qrData.bank_name}
+                        {selectedBank.bank_name}
                       </p>
                     </div>
-                    <CopyButton text={qrData.bank_name} label="bank name" />
+                    <CopyButton text={selectedBank.bank_name} label="bank name" />
                   </div>
                   <div className="border-t border-gray-100" />
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-gray-500">{t("pay.accountNumberLabel")}</p>
                       <p className="text-sm font-medium text-gray-900">
-                        {qrData.bank_account_number}
+                        {selectedBank.bank_account_number}
                       </p>
                     </div>
                     <CopyButton
-                      text={qrData.bank_account_number}
+                      text={selectedBank.bank_account_number}
                       label="account number"
                     />
                   </div>
@@ -496,11 +541,11 @@ export default function TenantPayPage() {
                     <div>
                       <p className="text-xs text-gray-500">{t("pay.accountNameLabel")}</p>
                       <p className="text-sm font-medium text-gray-900">
-                        {qrData.landlord_name}
+                        {selectedBank.landlord_name}
                       </p>
                     </div>
                     <CopyButton
-                      text={qrData.landlord_name}
+                      text={selectedBank.landlord_name}
                       label="account name"
                     />
                   </div>
@@ -509,7 +554,7 @@ export default function TenantPayPage() {
                     <div>
                       <p className="text-xs text-gray-500">{t("pay.amountLabel")}</p>
                       <p className="text-sm font-bold text-gray-900">
-                        {fmt(qrData.amount)} VND
+                        {n(qrData.amount)} VND
                       </p>
                     </div>
                     <CopyButton
@@ -534,7 +579,7 @@ export default function TenantPayPage() {
               </div>
 
               {/* Upload Transfer Proof */}
-              <div className="rounded-lg border border-gray-200 bg-white p-5">
+              <div className="rounded-xl bg-white p-5 shadow-sm">
                 <h3 className="mb-3 text-sm font-semibold text-gray-700">
                   {t("pay.uploadTransferProof")}
                 </h3>
@@ -545,10 +590,10 @@ export default function TenantPayPage() {
                 {/* Verification result */}
                 {uploadResult && (
                   <div
-                    className={`mb-4 rounded-lg border p-4 ${
+                    className={`mb-4 rounded-xl p-4 ${
                       isVerified
-                        ? "border-green-200 bg-green-50"
-                        : "border-red-200 bg-red-50"
+                        ? "bg-green-50"
+                        : "bg-red-50"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -594,7 +639,7 @@ export default function TenantPayPage() {
                     {!proofFile ? (
                       <label
                         htmlFor="proof-upload"
-                        className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 px-4 py-8 transition hover:border-blue-400 hover:bg-blue-50"
+                        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 px-4 py-8 transition hover:border-blue-300 hover:bg-blue-50"
                       >
                         <ArrowUpTrayIcon className="mb-2 h-8 w-8 text-gray-400" />
                         <p className="text-sm font-medium text-gray-600">
@@ -609,7 +654,7 @@ export default function TenantPayPage() {
                         {/* Preview */}
                         <div className="relative">
                           {proofPreview && (
-                            <div className="relative overflow-hidden rounded-lg border border-gray-200">
+                            <div className="relative overflow-hidden rounded-xl">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={proofPreview}
@@ -636,7 +681,7 @@ export default function TenantPayPage() {
                         <button
                           onClick={handleUploadProof}
                           disabled={uploading}
-                          className="flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                          className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
                         >
                           {uploading ? (
                             <>
@@ -677,7 +722,7 @@ export default function TenantPayPage() {
                 {uploadResult && isVerified && (
                   <button
                     onClick={() => router.push("/tenant/bills")}
-                    className="mt-3 w-full rounded-md bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+                    className="mt-3 w-full rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
                   >
                     {t("pay.backToBills")}
                   </button>
@@ -690,7 +735,7 @@ export default function TenantPayPage() {
                       setUploadResult(null);
                       handleRemoveFile();
                     }}
-                    className="mt-3 w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    className="mt-3 w-full rounded-lg border-0 ring-1 ring-inset ring-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                   >
                     {t("pay.tryAgain")}
                   </button>

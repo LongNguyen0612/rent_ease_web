@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, Fragment } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon, ArrowLeftIcon } from "@heroicons/react/24/outline";
 import api from "@/lib/api";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Bill, Room } from "@/types";
@@ -44,7 +44,7 @@ function BillDetailPanel({
   bill: Bill;
   onClose: () => void;
 }) {
-  const { t } = useLocaleStore();
+  const { t, n, locale } = useLocaleStore();
   return (
     <Fragment>
       {/* Backdrop */}
@@ -54,7 +54,7 @@ function BillDetailPanel({
       />
       {/* Panel */}
       <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
           <h3 className="text-lg font-semibold text-gray-900">
             {t("bills.billDetail")} &mdash; {bill.billing_month}
           </h3>
@@ -73,7 +73,7 @@ function BillDetailPanel({
           <div className="rounded-lg bg-primary-50 p-4">
             <p className="text-sm font-medium text-primary-700">{t("bills.totalAmount")}</p>
             <p className="text-2xl font-bold text-primary-900">
-              {Number(bill.total_amount).toLocaleString()} VND
+              {n(bill.total_amount)} VND
             </p>
             <div className="mt-2">
               <StatusBadge status={bill.status} />
@@ -82,7 +82,7 @@ function BillDetailPanel({
 
           {/* Room Rent */}
           <Section title={t("bills.roomRent")}>
-            <Row label={t("bills.monthlyRent")} value={fmt(bill.room_price)} />
+            <Row label={t("bills.monthlyRent")} value={n(bill.room_price)} />
           </Section>
 
           {/* Electricity */}
@@ -90,8 +90,8 @@ function BillDetailPanel({
             <Row label={t("bills.prevReading")} value={String(bill.electric_old)} />
             <Row label={t("bills.currReading")} value={String(bill.electric_new)} />
             <Row label={t("bills.used")} value={`${bill.electric_used} kWh`} />
-            <Row label={t("bills.unitPrice")} value={`${fmt(bill.electric_unit_price)} VND/kWh`} />
-            <Row label={t("bills.subtotal")} value={`${fmt(bill.electric_total)} VND`} bold />
+            <Row label={t("bills.unitPrice")} value={`${n(bill.electric_unit_price)} VND/kWh`} />
+            <Row label={t("bills.subtotal")} value={`${n(bill.electric_total)} VND`} bold />
           </Section>
 
           {/* Water */}
@@ -99,8 +99,8 @@ function BillDetailPanel({
             <Row label={t("bills.prevReading")} value={String(bill.water_old)} />
             <Row label={t("bills.currReading")} value={String(bill.water_new)} />
             <Row label={t("bills.used")} value={`${bill.water_used} m\u00B3`} />
-            <Row label={t("bills.unitPrice")} value={`${fmt(bill.water_unit_price)} VND/m\u00B3`} />
-            <Row label={t("bills.subtotal")} value={`${fmt(bill.water_total)} VND`} bold />
+            <Row label={t("bills.unitPrice")} value={`${n(bill.water_unit_price)} VND/m\u00B3`} />
+            <Row label={t("bills.subtotal")} value={`${n(bill.water_total)} VND`} bold />
           </Section>
 
           {/* Payment info */}
@@ -108,7 +108,7 @@ function BillDetailPanel({
             <Section title={t("bills.payment")}>
               <Row
                 label={t("bills.confirmedAt")}
-                value={new Date(bill.payment_confirmed_at).toLocaleString()}
+                value={new Date(bill.payment_confirmed_at).toLocaleString(locale === "vi" ? "vi-VN" : "en-US")}
               />
             </Section>
           )}
@@ -128,7 +128,7 @@ function Section({
   return (
     <div>
       <h4 className="mb-2 text-sm font-semibold text-gray-700">{title}</h4>
-      <div className="divide-y divide-gray-100 rounded-md border border-gray-200">
+      <div className="divide-y divide-gray-100 rounded-md bg-white shadow-sm">
         {children}
       </div>
     </div>
@@ -154,10 +154,6 @@ function Row({
   );
 }
 
-function fmt(n: number | string): string {
-  return Number(n).toLocaleString();
-}
-
 /* ------------------------------------------------------------------ */
 /*  Table skeleton                                                     */
 /* ------------------------------------------------------------------ */
@@ -179,7 +175,7 @@ function TableSkeleton() {
 export default function RoomBillsPage() {
   const params = useParams();
   const roomId = params.id as string;
-  const { t } = useLocaleStore();
+  const { t, n } = useLocaleStore();
 
   const [room, setRoom] = useState<Room | null>(null);
   const [bills, setBills] = useState<Bill[]>([]);
@@ -235,26 +231,27 @@ export default function RoomBillsPage() {
         </h2>
         <Link
           href={`/dashboard/rooms/${roomId}`}
-          className="text-sm text-primary-600 hover:underline"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
         >
+          <ArrowLeftIcon className="h-4 w-4" />
           {t("roomBills.backToRoom")}
         </Link>
       </div>
 
       {/* Content */}
       {isLoading ? (
-        <div className="rounded-lg bg-white p-6 shadow-sm">
+        <div className="rounded-xl bg-white p-6 shadow-sm">
           <TableSkeleton />
         </div>
       ) : bills.length === 0 ? (
-        <div className="rounded-lg bg-white py-12 text-center shadow-sm">
+        <div className="rounded-xl bg-white py-12 text-center shadow-sm">
           <p className="text-sm text-gray-500">{t("roomBills.noBills")}</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-gray-100">
+              <thead className="bg-gray-50/50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     {t("bills.billingMonth")}
@@ -270,7 +267,7 @@ export default function RoomBillsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
+              <tbody className="divide-y divide-gray-100 bg-white">
                 {bills.map((bill) => (
                   <tr
                     key={bill.id}
@@ -284,7 +281,7 @@ export default function RoomBillsPage() {
                       {bill.tenant_name || "-"}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-semibold text-gray-900">
-                      {Number(bill.total_amount).toLocaleString()} VND
+                      {n(bill.total_amount)} VND
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-center">
                       <StatusBadge status={bill.status} />

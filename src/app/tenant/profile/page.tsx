@@ -96,7 +96,7 @@ export default function TenantProfilePage() {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
         {error}
       </div>
     );
@@ -110,7 +110,7 @@ export default function TenantProfilePage() {
       </h2>
 
       {/* Profile Card */}
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl bg-white p-6 shadow-sm">
         {/* Phone (read-only) */}
         <div className="mb-4">
           <label className="mb-1 block text-sm font-medium text-gray-500">
@@ -120,7 +120,7 @@ export default function TenantProfilePage() {
             type="text"
             value={profile?.phone_number ?? ""}
             readOnly
-            className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700"
+            className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-700 ring-1 ring-inset ring-gray-200"
           />
         </div>
 
@@ -138,7 +138,7 @@ export default function TenantProfilePage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("profile.namePlaceholder")}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+            className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
           />
         </div>
 
@@ -157,7 +157,7 @@ export default function TenantProfilePage() {
         <button
           onClick={handleUpdateName}
           disabled={saving}
-          className="flex w-full items-center justify-center rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? (
             <svg
@@ -187,7 +187,7 @@ export default function TenantProfilePage() {
       </div>
 
       {/* Danger Zone */}
-      <div className="rounded-lg border-2 border-red-200 bg-red-50 p-6">
+      <div className="rounded-xl bg-red-50 p-6 shadow-sm">
         <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-red-800">
           <ExclamationTriangleIcon className="h-5 w-5" />
           {t("profile.dangerZone")}
@@ -199,7 +199,7 @@ export default function TenantProfilePage() {
         {!showDeleteConfirm1 && !showDeleteConfirm2 && (
           <button
             onClick={() => setShowDeleteConfirm1(true)}
-            className="rounded-md border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+            className="rounded-lg border-0 bg-white px-4 py-2 text-sm font-semibold text-red-600 ring-1 ring-inset ring-red-200 transition hover:bg-red-50"
           >
             {t("profile.deleteAccount")}
           </button>
@@ -207,20 +207,20 @@ export default function TenantProfilePage() {
 
         {/* First confirmation */}
         {showDeleteConfirm1 && !showDeleteConfirm2 && (
-          <div className="rounded-md border border-red-300 bg-white p-4">
+          <div className="rounded-xl bg-white p-4 shadow-sm">
             <p className="mb-3 text-sm text-red-700">
               {t("profile.deleteConfirm1")}
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setShowDeleteConfirm2(true)}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
               >
                 {t("profile.yesImSure")}
               </button>
               <button
                 onClick={() => setShowDeleteConfirm1(false)}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                className="rounded-lg border-0 ring-1 ring-inset ring-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
               >
                 {t("profile.cancel")}
               </button>
@@ -230,7 +230,7 @@ export default function TenantProfilePage() {
 
         {/* Second (final) confirmation */}
         {showDeleteConfirm2 && (
-          <div className="rounded-md border-2 border-red-400 bg-white p-4">
+          <div className="rounded-xl bg-white p-4 shadow-sm">
             <p className="mb-3 text-sm font-semibold text-red-700">
               {t("profile.finalConfirm")}
             </p>
@@ -238,7 +238,7 @@ export default function TenantProfilePage() {
               <button
                 onClick={handleDeleteAccount}
                 disabled={deleting}
-                className="flex items-center gap-2 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
               >
                 {deleting ? (
                   <svg
@@ -270,7 +270,7 @@ export default function TenantProfilePage() {
                   setShowDeleteConfirm1(false);
                 }}
                 disabled={deleting}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+                className="rounded-lg border-0 ring-1 ring-inset ring-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
               >
                 {t("profile.cancel")}
               </button>

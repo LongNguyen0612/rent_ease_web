@@ -30,7 +30,7 @@ type AddRoomFormData = z.infer<typeof addRoomSchema>;
 
 function RoomCardSkeleton() {
   return (
-    <div className="animate-pulse rounded-lg border-l-4 border-l-gray-200 bg-white p-5 shadow-sm">
+    <div className="animate-pulse rounded-xl border-l-4 border-l-gray-200 bg-white p-5 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <div className="h-6 w-24 rounded bg-gray-200" />
         <div className="h-5 w-20 rounded-full bg-gray-200" />
@@ -47,7 +47,7 @@ function RoomCardSkeleton() {
 // --- Room Card ---
 
 function RoomCard({ room, onClick }: { room: Room; onClick: () => void }) {
-  const { t } = useLocaleStore();
+  const { t, n } = useLocaleStore();
   const isAvailable = room.status === "available";
   const borderColor = isAvailable
     ? "border-l-status-available"
@@ -59,7 +59,7 @@ function RoomCard({ room, onClick }: { room: Room; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full rounded-lg border-l-4 ${borderColor} bg-white p-5 text-left shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary-500`}
+      className={`w-full rounded-xl border-l-4 ${borderColor} bg-white p-5 text-left shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary-500`}
     >
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-lg font-bold text-gray-900">
@@ -74,16 +74,22 @@ function RoomCard({ room, onClick }: { room: Room; onClick: () => void }) {
       <div className="space-y-1 text-sm text-gray-600">
         <p>
           <span className="font-medium text-gray-700">{t("rooms.rent")}</span>{" "}
-          {Number(room.room_price).toLocaleString()} {t("rooms.vndPerMonth")}
+          {n(room.room_price)} {t("rooms.vndPerMonth")}
         </p>
         <p>
           <span className="font-medium text-gray-700">{t("rooms.electric")}</span>{" "}
-          {Number(room.electric_price_per_unit).toLocaleString()} {t("rooms.vndPerKwh")}
+          {n(room.electric_price_per_unit)} {t("rooms.vndPerKwh")}
         </p>
         <p>
           <span className="font-medium text-gray-700">{t("rooms.water")}</span>{" "}
-          {Number(room.water_price_per_unit).toLocaleString()} {t("rooms.vndPerM3")}
+          {n(room.water_price_per_unit)} {t("rooms.vndPerM3")}
         </p>
+        {room.checkin_date && (
+          <p>
+            <span className="font-medium text-gray-700">{t("rooms.checkin")}</span>{" "}
+            {new Date(room.checkin_date).toLocaleDateString()}
+          </p>
+        )}
         {room.tenants.length > 0 && (
           <p className="mt-2">
             <span className="font-medium text-gray-700">{t("rooms.tenants")}</span>{" "}
@@ -176,7 +182,7 @@ function AddRoomModal({
       {/* Modal */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div
-          className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl"
+          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="mb-4 flex items-center justify-between">
@@ -184,7 +190,7 @@ function AddRoomModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
               aria-label="Close"
             >
               <XMarkIcon className="h-5 w-5" />
@@ -192,7 +198,7 @@ function AddRoomModal({
           </div>
 
           {apiError && (
-            <p className="mb-4 rounded-md bg-red-50 p-3 text-center text-sm text-red-600">
+            <p className="mb-4 rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
               {apiError}
             </p>
           )}
@@ -210,7 +216,7 @@ function AddRoomModal({
                 id="room_number"
                 type="text"
                 placeholder={t("rooms.roomNumberPlaceholder")}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 disabled={isSubmitting}
                 {...form.register("room_number")}
               />
@@ -233,7 +239,7 @@ function AddRoomModal({
                 id="room_price"
                 type="number"
                 placeholder={t("rooms.monthlyPricePlaceholder")}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 disabled={isSubmitting}
                 {...form.register("room_price", { valueAsNumber: true })}
               />
@@ -256,7 +262,7 @@ function AddRoomModal({
               <input
                 id="checkin_date"
                 type="date"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-gray-900 ring-1 ring-inset ring-gray-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 disabled={isSubmitting}
                 {...form.register("checkin_date")}
               />
@@ -268,14 +274,14 @@ function AddRoomModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
               >
                 {t("rooms.cancel")}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center justify-center rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <svg
@@ -379,7 +385,7 @@ export default function RoomsPage() {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
         >
           <PlusIcon className="h-5 w-5" />
           {t("rooms.addRoom")}

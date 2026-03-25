@@ -3,20 +3,15 @@
 import { useState, useEffect, useCallback, useRef, Fragment } from "react";
 import Image from "next/image";
 import {
-  DocumentMagnifyingGlassIcon,
-  DocumentTextIcon,
   CloudArrowUpIcon,
   XMarkIcon,
   TrashIcon,
-  PhotoIcon,
 } from "@heroicons/react/24/outline";
 import api from "@/lib/api";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { Room, MeterReading } from "@/types";
 
 // --- Types ---
-
-type ScanMode = "single_room" | "full_page";
 
 interface ExtractedReading {
   room_number: string;
@@ -77,9 +72,6 @@ function Toast({
 
 export default function ScanPage() {
   const { t, te } = useLocaleStore();
-
-  // Mode
-  const [mode, setMode] = useState<ScanMode>("full_page");
 
   // Upload
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -199,7 +191,7 @@ export default function ScanPage() {
     try {
       const formData = new FormData();
       formData.append("image", selectedFile);
-      formData.append("mode", mode);
+      formData.append("mode", "full_page");
 
       // Simulate progress
       const progressInterval = setInterval(() => {
@@ -377,7 +369,7 @@ export default function ScanPage() {
 
       {/* Error Banner */}
       {errorBanner && (
-        <div className="mb-4 flex items-center justify-between rounded-md bg-red-50 p-4">
+        <div className="mb-4 flex items-center justify-between rounded-lg bg-red-50 p-4">
           <p className="text-sm text-red-700">{errorBanner}</p>
           <button
             type="button"
@@ -389,39 +381,6 @@ export default function ScanPage() {
         </div>
       )}
 
-      {/* Mode Selector */}
-      <div className="mb-6">
-        <label className="mb-2 block text-sm font-medium text-gray-700">
-          {t("scan.scanMode")}
-        </label>
-        <div className="inline-flex rounded-lg border border-gray-300 bg-white">
-          <button
-            type="button"
-            onClick={() => setMode("single_room")}
-            className={`inline-flex items-center gap-2 rounded-l-lg px-4 py-2 text-sm font-medium transition ${
-              mode === "single_room"
-                ? "bg-primary-600 text-white"
-                : "text-gray-700 hover:bg-gray-50"
-            }`}
-          >
-            <DocumentMagnifyingGlassIcon className="h-5 w-5" />
-            {t("scan.singleRoom")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("full_page")}
-            className={`inline-flex items-center gap-2 rounded-r-lg px-4 py-2 text-sm font-medium transition ${
-              mode === "full_page"
-                ? "bg-primary-600 text-white"
-                : "text-gray-700 hover:bg-gray-50"
-            }`}
-          >
-            <DocumentTextIcon className="h-5 w-5" />
-            {t("scan.fullPage")}
-          </button>
-        </div>
-      </div>
-
       {/* Upload Zone */}
       <div className="mb-6">
         {!selectedFile ? (
@@ -430,19 +389,19 @@ export default function ScanPage() {
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             onClick={handleBrowseClick}
-            className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-10 transition ${
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-10 sm:px-10 transition ${
               isDragOver
                 ? "border-primary-500 bg-primary-50"
-                : "border-gray-300 bg-white hover:border-gray-400"
+                : "border-gray-200 bg-white hover:border-gray-300"
             }`}
           >
             <CloudArrowUpIcon
-              className={`mb-3 h-12 w-12 ${isDragOver ? "text-primary-500" : "text-gray-400"}`}
+              className={`mb-3 h-10 w-10 sm:h-12 sm:w-12 ${isDragOver ? "text-primary-500" : "text-gray-400"}`}
             />
-            <p className="text-sm font-medium text-gray-700">
+            <p className="text-center text-sm font-medium text-gray-700">
               {t("scan.dropOrBrowse")}
             </p>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-center text-xs text-gray-500">
               {t("scan.acceptedFormats")}
             </p>
             <input
@@ -454,38 +413,37 @@ export default function ScanPage() {
             />
           </div>
         ) : (
-          <div className="rounded-lg border border-gray-200 bg-white p-4">
-            <div className="flex items-start gap-4">
-              {previewUrl && (
-                <div className="relative h-48 w-48 flex-shrink-0">
-                  <Image
-                    src={previewUrl}
-                    alt="Preview"
-                    fill
-                    className="rounded-md border border-gray-200 object-contain"
-                    unoptimized
-                  />
-                </div>
-              )}
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <PhotoIcon className="h-5 w-5 text-gray-500" />
-                  <span className="text-sm font-medium text-gray-700">
-                    {selectedFile.name}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-gray-500">
+          <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-100">
+            {/* Image preview - full width on mobile */}
+            {previewUrl && (
+              <div className="relative aspect-video w-full bg-gray-50">
+                <Image
+                  src={previewUrl}
+                  alt="Preview"
+                  fill
+                  className="object-contain"
+                  unoptimized
+                />
+              </div>
+            )}
+            {/* File info bar */}
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-gray-800">
+                  {selectedFile.name}
+                </p>
+                <p className="text-xs text-gray-500">
                   {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                 </p>
-                <button
-                  type="button"
-                  onClick={handleRemoveFile}
-                  className="mt-3 inline-flex items-center gap-1 rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
-                >
-                  <XMarkIcon className="h-4 w-4" />
-                  {t("scan.remove")}
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={handleRemoveFile}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-100"
+              >
+                <XMarkIcon className="h-4 w-4" />
+                {t("scan.remove")}
+              </button>
             </div>
           </div>
         )}
@@ -498,7 +456,7 @@ export default function ScanPage() {
             type="button"
             onClick={handleExtract}
             disabled={isExtracting}
-            className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isExtracting ? (
               <Fragment>
@@ -546,8 +504,8 @@ export default function ScanPage() {
 
       {/* Verification Table */}
       {rows.length > 0 && (
-        <div className="mb-6 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-          <div className="border-b border-gray-200 px-4 py-3">
+        <div className="mb-6 overflow-hidden rounded-xl bg-white shadow-sm">
+          <div className="border-b border-gray-100 px-4 py-3">
             <h3 className="text-base font-semibold text-gray-800">
               {t("scan.verifyTitle")}
             </h3>
@@ -557,8 +515,8 @@ export default function ScanPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-gray-100">
+              <thead className="bg-gray-50/50">
                 <tr>
                   <th className="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     {t("scan.headerNumber")}
@@ -577,30 +535,36 @@ export default function ScanPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-100">
                 {rows.map((row, index) => (
-                  <tr key={row.id} className="hover:bg-gray-50">
+                  <tr key={row.id} className="hover:bg-gray-50/50">
                     {/* Row Number */}
                     <td className="whitespace-nowrap px-3 py-3 text-sm text-gray-500">
                       {index + 1}
                     </td>
 
-                    {/* Room Dropdown */}
+                    {/* Room */}
                     <td className="px-3 py-3">
-                      <select
-                        value={row.room_id}
-                        onChange={(e) =>
-                          handleRowChange(row.id, "room_id", e.target.value)
-                        }
-                        className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-                      >
-                        <option value="">{t("scan.selectRoom")}</option>
-                        {rooms.map((room) => (
-                          <option key={room.id} value={room.id}>
-                            {t("rooms.roomNumber", { number: room.room_number })}
-                          </option>
-                        ))}
-                      </select>
+                      {row.room_id ? (
+                        <span className="inline-flex items-center rounded-lg bg-primary-50 px-3 py-1.5 text-sm font-medium text-primary-700">
+                          {t("rooms.roomNumber", { number: row.room_number })}
+                        </span>
+                      ) : (
+                        <select
+                          value={row.room_id}
+                          onChange={(e) =>
+                            handleRowChange(row.id, "room_id", e.target.value)
+                          }
+                          className="w-full rounded-lg border-0 bg-amber-50 px-2 py-1.5 text-sm text-gray-900 ring-1 ring-inset ring-amber-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        >
+                          <option value="">{t("scan.selectRoom")}</option>
+                          {rooms.map((room) => (
+                            <option key={room.id} value={room.id}>
+                              {t("rooms.roomNumber", { number: room.room_number })}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                     </td>
 
                     {/* Electric Reading */}
@@ -616,10 +580,10 @@ export default function ScanPage() {
                             e.target.value
                           )
                         }
-                        className={`w-full rounded-md border px-2 py-1.5 text-sm text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 ${
+                        className={`w-full rounded-lg border-0 px-2 py-1.5 text-sm text-gray-900 ring-1 ring-inset focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white ${
                           row.previous_electric != null && row.electric_reading && parseFloat(row.electric_reading) === row.previous_electric
-                            ? "border-amber-400 bg-amber-50"
-                            : "border-gray-300"
+                            ? "ring-amber-400 bg-amber-50"
+                            : "ring-gray-200 bg-gray-50"
                         }`}
                         placeholder="kWh"
                       />
@@ -655,10 +619,10 @@ export default function ScanPage() {
                             e.target.value
                           )
                         }
-                        className={`w-full rounded-md border px-2 py-1.5 text-sm text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 ${
+                        className={`w-full rounded-lg border-0 px-2 py-1.5 text-sm text-gray-900 ring-1 ring-inset focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white ${
                           row.previous_water != null && row.water_reading && parseFloat(row.water_reading) === row.previous_water
-                            ? "border-amber-400 bg-amber-50"
-                            : "border-gray-300"
+                            ? "ring-amber-400 bg-amber-50"
+                            : "ring-gray-200 bg-gray-50"
                         }`}
                         placeholder="m3"
                       />
@@ -686,7 +650,7 @@ export default function ScanPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteRow(row.id)}
-                        className="rounded-md p-1.5 text-red-500 transition hover:bg-red-50 hover:text-red-700"
+                        className="rounded-lg p-1.5 text-red-500 transition hover:bg-red-50 hover:text-red-700"
                         title={t("scan.removeRow")}
                       >
                         <TrashIcon className="h-4 w-4" />
@@ -699,12 +663,12 @@ export default function ScanPage() {
           </div>
 
           {/* Save Readings Button */}
-          <div className="border-t border-gray-200 px-4 py-3">
+          <div className="border-t border-gray-100 px-4 py-3">
             <button
               type="button"
               onClick={handleSave}
               disabled={isSaving || rows.length === 0}
-              className="inline-flex items-center gap-2 rounded-md bg-green-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? (
                 <Fragment>

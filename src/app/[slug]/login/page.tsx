@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,7 +42,9 @@ interface OrgInfo {
 export default function SlugLoginPage() {
   const router = useRouter();
   const params = useParams();
+  const searchParams = useSearchParams();
   const slug = params.slug as string;
+  const prefilledPhone = searchParams.get("phone") || "";
   const { isAuthenticated, role, setAuth, hydrate } = useAuthStore();
   const { t, te } = useLocaleStore();
 
@@ -105,8 +107,31 @@ export default function SlugLoginPage() {
   // Phone form
   const phoneForm = useForm<PhoneFormData>({
     resolver: zodResolver(phoneSchema),
-    defaultValues: { phone_number: "" },
+    defaultValues: { phone_number: prefilledPhone },
   });
+
+  // Auto-check pre-filled phone from /login redirect
+  useEffect(() => {
+    if (!prefilledPhone || !orgInfo || phase !== "phone") return;
+    const autoCheck = async () => {
+      setIsLoading(true);
+      try {
+        const res = await api.post("/api/auth/check-phone", {
+          phone_number: prefilledPhone,
+        });
+        const { registered, exists } = res.data;
+        if (exists) {
+          setPhoneNumber(prefilledPhone);
+          setPhase(registered ? "login" : "register");
+        }
+      } catch {
+        // ignore — user can manually submit
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    autoCheck();
+  }, [prefilledPhone, orgInfo]);
 
   // Login form (password)
   const loginForm = useForm<LoginFormData>({

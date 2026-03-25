@@ -15,10 +15,6 @@ import type { Bill, Room } from "@/types";
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-function fmt(n: number | string): string {
-  return Number(n).toLocaleString();
-}
-
 function StatusBadge({ status }: { status: Bill["status"] }) {
   const { t } = useLocaleStore();
   const map: Record<Bill["status"], string> = {
@@ -45,7 +41,7 @@ function StatusBadge({ status }: { status: Bill["status"] }) {
 /* ------------------------------------------------------------------ */
 
 export default function TenantHomePage() {
-  const { t } = useLocaleStore();
+  const { t, n } = useLocaleStore();
   const [room, setRoom] = useState<Room | null>(null);
   const [bills, setBills] = useState<Bill[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,7 +82,7 @@ export default function TenantHomePage() {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
         {error}
       </div>
     );
@@ -96,7 +92,7 @@ export default function TenantHomePage() {
     <div className="space-y-6">
       {/* Room Info Card */}
       {room ? (
-        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl bg-white p-6 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
             <HomeIcon className="h-5 w-5 text-primary-500" />
             <h2 className="text-lg font-semibold text-gray-800">
@@ -116,7 +112,7 @@ export default function TenantHomePage() {
             <div className="rounded-md bg-gray-50 p-3">
               <p className="text-xs font-medium text-gray-500">{t("tenantHome.monthlyRent")}</p>
               <p className="text-lg font-bold text-gray-900">
-                {fmt(room.room_price)} VND
+                {n(room.room_price)} VND
               </p>
             </div>
             <div className="rounded-md bg-gray-50 p-3">
@@ -124,19 +120,19 @@ export default function TenantHomePage() {
                 {t("tenantHome.electricPrice")}
               </p>
               <p className="text-lg font-bold text-gray-900">
-                {fmt(room.electric_price_per_unit)} VND/kWh
+                {n(room.electric_price_per_unit)} VND/kWh
               </p>
             </div>
             <div className="rounded-md bg-gray-50 p-3">
               <p className="text-xs font-medium text-gray-500">{t("tenantHome.waterPrice")}</p>
               <p className="text-lg font-bold text-gray-900">
-                {fmt(room.water_price_per_unit)} VND/m3
+                {n(room.water_price_per_unit)} VND/m3
               </p>
             </div>
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-gray-200 bg-white p-6 text-center text-gray-500 shadow-sm">
+        <div className="rounded-xl bg-white p-6 text-center text-gray-500 shadow-sm">
           <HomeIcon className="mx-auto mb-2 h-10 w-10 text-gray-300" />
           <p>{t("tenantHome.notAssigned")}</p>
         </div>
@@ -144,7 +140,7 @@ export default function TenantHomePage() {
 
       {/* Unpaid Bill Banner */}
       {unpaidBills.length > 0 && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+        <div className="rounded-xl bg-red-50 p-4">
           <div className="flex items-start gap-3">
             <ExclamationTriangleIcon className="h-6 w-6 shrink-0 text-red-500" />
             <div className="flex-1">
@@ -154,7 +150,7 @@ export default function TenantHomePage() {
               <p className="mt-1 text-sm text-red-700">
                 {t("tenantHome.total")}{" "}
                 <span className="font-bold">
-                  {fmt(
+                  {n(
                     unpaidBills.reduce(
                       (sum, b) => sum + Number(b.total_amount),
                       0,
@@ -175,8 +171,8 @@ export default function TenantHomePage() {
       )}
 
       {/* Recent Bills */}
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div className="rounded-xl bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
           <h2 className="font-semibold text-gray-800">{t("tenantHome.recentBills")}</h2>
           <Link
             href="/tenant/bills"
@@ -208,7 +204,7 @@ export default function TenantHomePage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-semibold text-gray-900">
-                    {fmt(bill.total_amount)} VND
+                    {n(bill.total_amount)} VND
                   </span>
                   <StatusBadge status={bill.status} />
                 </div>

@@ -22,15 +22,57 @@ interface GenerateSummary {
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-function fmt(n: number | string): string {
-  return Number(n).toLocaleString();
-}
-
 function currentMonth(): string {
   const d = new Date();
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
   return `${y}-${m}`;
+}
+
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS_VI = ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
+
+function MonthPicker({
+  value,
+  onChange,
+  locale,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  locale: string;
+}) {
+  const [year, monthStr] = value.split("-");
+  const monthIdx = parseInt(monthStr, 10) - 1;
+  const months = locale === "vi" ? MONTHS_VI : MONTHS_EN;
+  const years = Array.from({ length: 5 }, (_, i) => parseInt(year, 10) - 2 + i);
+
+  return (
+    <div className="flex items-center gap-2">
+      <select
+        value={monthIdx}
+        onChange={(e) => {
+          const m = String(parseInt(e.target.value, 10) + 1).padStart(2, "0");
+          onChange(`${year}-${m}`);
+        }}
+        className="rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-900 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
+      >
+        {months.map((label, idx) => (
+          <option key={idx} value={idx}>{label}</option>
+        ))}
+      </select>
+      <select
+        value={year}
+        onChange={(e) => {
+          onChange(`${e.target.value}-${monthStr}`);
+        }}
+        className="rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-900 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
+      >
+        {years.map((y) => (
+          <option key={y} value={y}>{y}</option>
+        ))}
+      </select>
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -83,7 +125,7 @@ function BillDetailPanel({
   bill: Bill;
   onClose: () => void;
 }) {
-  const { t } = useLocaleStore();
+  const { t, n, locale } = useLocaleStore();
   return (
     <Fragment>
       {/* Backdrop */}
@@ -93,7 +135,7 @@ function BillDetailPanel({
       />
       {/* Panel */}
       <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
           <h3 className="text-lg font-semibold text-gray-900">
             {t("bills.billDetail")} &mdash; {bill.billing_month}
           </h3>
@@ -112,7 +154,7 @@ function BillDetailPanel({
           <div className="rounded-lg bg-primary-50 p-4">
             <p className="text-sm font-medium text-primary-700">{t("bills.totalAmount")}</p>
             <p className="text-2xl font-bold text-primary-900">
-              {fmt(bill.total_amount)} VND
+              {n(bill.total_amount)} VND
             </p>
             <div className="mt-2">
               <StatusBadge status={bill.status} />
@@ -127,7 +169,7 @@ function BillDetailPanel({
 
           {/* Room Rent */}
           <Section title={t("bills.roomRent")}>
-            <Row label={t("bills.monthlyRent")} value={`${fmt(bill.room_price)} VND`} />
+            <Row label={t("bills.monthlyRent")} value={`${n(bill.room_price)} VND`} />
           </Section>
 
           {/* Electricity */}
@@ -137,11 +179,11 @@ function BillDetailPanel({
             <Row label={t("bills.used")} value={`${bill.electric_used} kWh`} />
             <Row
               label={t("bills.unitPrice")}
-              value={`${fmt(bill.electric_unit_price)} VND/kWh`}
+              value={`${n(bill.electric_unit_price)} VND/kWh`}
             />
             <Row
               label={t("bills.subtotal")}
-              value={`${fmt(bill.electric_total)} VND`}
+              value={`${n(bill.electric_total)} VND`}
               bold
             />
           </Section>
@@ -153,11 +195,11 @@ function BillDetailPanel({
             <Row label={t("bills.used")} value={`${bill.water_used} m\u00B3`} />
             <Row
               label={t("bills.unitPrice")}
-              value={`${fmt(bill.water_unit_price)} VND/m\u00B3`}
+              value={`${n(bill.water_unit_price)} VND/m\u00B3`}
             />
             <Row
               label={t("bills.subtotal")}
-              value={`${fmt(bill.water_total)} VND`}
+              value={`${n(bill.water_total)} VND`}
               bold
             />
           </Section>
@@ -167,7 +209,7 @@ function BillDetailPanel({
             <Section title={t("bills.payment")}>
               <Row
                 label={t("bills.confirmedAt")}
-                value={new Date(bill.payment_confirmed_at).toLocaleString()}
+                value={new Date(bill.payment_confirmed_at).toLocaleString(locale === "vi" ? "vi-VN" : "en-US")}
               />
             </Section>
           )}
@@ -187,7 +229,7 @@ function Section({
   return (
     <div>
       <h4 className="mb-2 text-sm font-semibold text-gray-700">{title}</h4>
-      <div className="divide-y divide-gray-100 rounded-md border border-gray-200">
+      <div className="divide-y divide-gray-100 rounded-md bg-white shadow-sm">
         {children}
       </div>
     </div>
@@ -245,7 +287,7 @@ function ConfirmDialog({
       <div className="fixed inset-0 z-50 bg-black/50" onClick={onCancel} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div
-          className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl"
+          className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl"
           onClick={(e) => e.stopPropagation()}
         >
           <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
@@ -255,7 +297,7 @@ function ConfirmDialog({
               type="button"
               onClick={onCancel}
               disabled={isLoading}
-              className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
             >
               {t("bills.cancel")}
             </button>
@@ -263,7 +305,7 @@ function ConfirmDialog({
               type="button"
               onClick={onConfirm}
               disabled={isLoading}
-              className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${btnColor}`}
+              className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${btnColor}`}
             >
               {isLoading ? (
                 <svg
@@ -345,7 +387,7 @@ const FILTER_TAB_KEYS: { key: string; value: StatusFilter }[] = [
 ];
 
 export default function BillsPage() {
-  const { t, te } = useLocaleStore();
+  const { t, te, n, locale } = useLocaleStore();
   // State
   const [billingMonth, setBillingMonth] = useState(currentMonth);
   const [filter, setFilter] = useState<StatusFilter>("ALL");
@@ -447,25 +489,16 @@ export default function BillsPage() {
     <div>
       {/* Top bar: Month picker + Generate */}
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <label
-            htmlFor="billing_month"
-            className="text-sm font-medium text-gray-700"
-          >
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm font-medium text-gray-700">
             {t("bills.billingMonth")}
-          </label>
-          <input
-            id="billing_month"
-            type="month"
-            value={billingMonth}
-            onChange={(e) => setBillingMonth(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-          />
+          </span>
+          <MonthPicker value={billingMonth} onChange={setBillingMonth} locale={locale} />
         </div>
         <button
           type="button"
           onClick={() => setShowGenerateDialog(true)}
-          className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
         >
           {t("bills.generateBills")}
         </button>
@@ -493,7 +526,7 @@ export default function BillsPage() {
       )}
 
       {/* Filter tabs */}
-      <div className="mb-6 flex gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
+      <div className="mb-6 flex gap-1 rounded-xl bg-gray-50 shadow-sm p-1">
         {FILTER_TAB_KEYS.map((tab) => (
           <button
             key={tab.value}
@@ -512,14 +545,14 @@ export default function BillsPage() {
 
       {/* Loading Skeleton */}
       {isLoading && (
-        <div className="rounded-lg bg-white p-6 shadow-sm">
+        <div className="rounded-xl bg-white p-6 shadow-sm">
           <TableSkeleton />
         </div>
       )}
 
       {/* Empty state */}
       {!isLoading && bills.length === 0 && (
-        <div className="rounded-lg bg-white py-12 text-center shadow-sm">
+        <div className="rounded-xl bg-white py-12 text-center shadow-sm">
           <p className="text-sm text-gray-500">
             {t("bills.noBillsFound", { month: billingMonth })}
           </p>
@@ -528,10 +561,10 @@ export default function BillsPage() {
 
       {/* Bills table */}
       {!isLoading && bills.length > 0 && (
-        <div className="overflow-hidden rounded-lg bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-gray-100">
+              <thead className="bg-gray-50/50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                     {t("bills.roomNumber")}
@@ -550,7 +583,7 @@ export default function BillsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
+              <tbody className="divide-y divide-gray-100 bg-white">
                 {bills.map((bill) => (
                   <tr
                     key={bill.id}
@@ -564,7 +597,7 @@ export default function BillsPage() {
                       {bill.tenant_name || "-"}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-bold text-gray-900">
-                      {fmt(bill.total_amount)} VND
+                      {n(bill.total_amount)} VND
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-center">
                       <StatusBadge status={bill.status} />

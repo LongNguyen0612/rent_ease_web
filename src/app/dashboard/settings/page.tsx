@@ -70,7 +70,7 @@ function SettingsSkeleton() {
   return (
     <div className="animate-pulse space-y-6">
       {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="rounded-lg bg-white p-6 shadow-sm">
+        <div key={i} className="rounded-xl bg-white p-6 shadow-sm">
           <div className="mb-4 h-5 w-32 rounded bg-gray-200" />
           <div className="space-y-3">
             <div className="h-10 rounded bg-gray-200" />
@@ -186,7 +186,7 @@ export default function SettingsPage() {
     <div>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* ---- Profile Card ---- */}
-        <div className="rounded-lg bg-white p-6 shadow-sm">
+        <div className="rounded-xl bg-white p-6 shadow-sm">
           <h3 className="mb-4 text-lg font-semibold text-gray-900">{t("settings.profileSection")}</h3>
           <div>
             <label
@@ -199,7 +199,7 @@ export default function SettingsPage() {
               id="name"
               type="text"
               {...register("name")}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              className="mt-1 block w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-900 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
               placeholder={t("settings.namePlaceholder")}
             />
             {errors.name && (
@@ -209,7 +209,7 @@ export default function SettingsPage() {
         </div>
 
         {/* ---- Bank Information Card ---- */}
-        <div className="rounded-lg bg-white p-6 shadow-sm">
+        <div className="rounded-xl bg-white p-6 shadow-sm">
           <h3 className="mb-4 text-lg font-semibold text-gray-900">
             {t("settings.bankInfo")}
           </h3>
@@ -225,7 +225,7 @@ export default function SettingsPage() {
                 id="bank_account_number"
                 type="text"
                 {...register("bank_account_number")}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="mt-1 block w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-900 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 placeholder={t("settings.accountNumberPlaceholder")}
               />
               {errors.bank_account_number && (
@@ -245,7 +245,7 @@ export default function SettingsPage() {
                 id="bank_name"
                 type="text"
                 {...register("bank_name")}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="mt-1 block w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-900 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 placeholder={t("settings.bankNamePlaceholder")}
               />
               {errors.bank_name && (
@@ -258,7 +258,7 @@ export default function SettingsPage() {
         </div>
 
         {/* ---- Utility Prices Card ---- */}
-        <div className="rounded-lg bg-white p-6 shadow-sm">
+        <div className="rounded-xl bg-white p-6 shadow-sm">
           <h3 className="mb-4 text-lg font-semibold text-gray-900">
             {t("settings.utilityPrices")}
           </h3>
@@ -275,7 +275,7 @@ export default function SettingsPage() {
                 type="number"
                 step="any"
                 {...register("electric_price_per_unit", { valueAsNumber: true })}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="mt-1 block w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-900 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 placeholder={t("settings.electricPlaceholder")}
               />
               {errors.electric_price_per_unit && (
@@ -296,7 +296,7 @@ export default function SettingsPage() {
                 type="number"
                 step="any"
                 {...register("water_price_per_unit", { valueAsNumber: true })}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="mt-1 block w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-sm text-gray-900 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 placeholder={t("settings.waterPlaceholder")}
               />
               {errors.water_price_per_unit && (
@@ -313,7 +313,7 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSaving && <Spinner />}
             {isSaving ? t("settings.savingSettings") : t("settings.saveSettings")}

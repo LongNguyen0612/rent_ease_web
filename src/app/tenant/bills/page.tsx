@@ -11,10 +11,6 @@ import type { Bill } from "@/types";
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
-function fmt(n: number | string): string {
-  return Number(n).toLocaleString();
-}
-
 function StatusBadge({ status }: { status: Bill["status"] }) {
   const { t } = useLocaleStore();
   const map: Record<Bill["status"], string> = {
@@ -47,17 +43,17 @@ function BillDetailPanel({
   bill: Bill;
   onClose: () => void;
 }) {
-  const { t } = useLocaleStore();
+  const { t, n } = useLocaleStore();
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative z-10 flex h-full w-full max-w-lg flex-col bg-white shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
           <h2 className="text-lg font-semibold text-gray-800">{t("tenantBills.billDetail")}</h2>
           <button
             onClick={onClose}
-            className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
           >
             <XMarkIcon className="h-5 w-5" />
           </button>
@@ -84,87 +80,87 @@ function BillDetailPanel({
           {/* Breakdown */}
           <div className="space-y-4">
             {/* Room Rent */}
-            <div className="rounded-md border border-gray-200 p-4">
+            <div className="rounded-xl bg-gray-50 p-4">
               <h3 className="mb-2 text-sm font-semibold text-gray-700">
                 {t("tenantBills.roomRent")}
               </h3>
               <p className="text-lg font-bold text-gray-900">
-                {fmt(bill.room_price)} VND
+                {n(bill.room_price)} VND
               </p>
             </div>
 
             {/* Electricity */}
-            <div className="rounded-md border border-gray-200 p-4">
+            <div className="rounded-xl bg-gray-50 p-4">
               <h3 className="mb-2 text-sm font-semibold text-gray-700">
                 {t("tenantBills.electricity")}
               </h3>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
                   <span className="text-gray-500">{t("tenantBills.oldReading")}</span>{" "}
-                  <span className="font-medium">{fmt(bill.electric_old)}</span>
+                  <span className="font-medium">{n(bill.electric_old)}</span>
                 </div>
                 <div>
                   <span className="text-gray-500">{t("tenantBills.newReading")}</span>{" "}
-                  <span className="font-medium">{fmt(bill.electric_new)}</span>
+                  <span className="font-medium">{n(bill.electric_new)}</span>
                 </div>
                 <div>
                   <span className="text-gray-500">{t("tenantBills.used")}</span>{" "}
                   <span className="font-medium">
-                    {fmt(bill.electric_used)} kWh
+                    {n(bill.electric_used)} kWh
                   </span>
                 </div>
                 <div>
                   <span className="text-gray-500">{t("tenantBills.unitPrice")}</span>{" "}
                   <span className="font-medium">
-                    {fmt(bill.electric_unit_price)} VND
+                    {n(bill.electric_unit_price)} VND
                   </span>
                 </div>
               </div>
               <p className="mt-2 text-right text-sm font-bold text-gray-900">
-                {t("tenantBills.subtotal")} {fmt(bill.electric_total)} VND
+                {t("tenantBills.subtotal")} {n(bill.electric_total)} VND
               </p>
             </div>
 
             {/* Water */}
-            <div className="rounded-md border border-gray-200 p-4">
+            <div className="rounded-xl bg-gray-50 p-4">
               <h3 className="mb-2 text-sm font-semibold text-gray-700">
                 {t("tenantBills.water")}
               </h3>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
                   <span className="text-gray-500">{t("tenantBills.oldReading")}</span>{" "}
-                  <span className="font-medium">{fmt(bill.water_old)}</span>
+                  <span className="font-medium">{n(bill.water_old)}</span>
                 </div>
                 <div>
                   <span className="text-gray-500">{t("tenantBills.newReading")}</span>{" "}
-                  <span className="font-medium">{fmt(bill.water_new)}</span>
+                  <span className="font-medium">{n(bill.water_new)}</span>
                 </div>
                 <div>
                   <span className="text-gray-500">{t("tenantBills.used")}</span>{" "}
                   <span className="font-medium">
-                    {fmt(bill.water_used)} m3
+                    {n(bill.water_used)} m3
                   </span>
                 </div>
                 <div>
                   <span className="text-gray-500">{t("tenantBills.unitPrice")}</span>{" "}
                   <span className="font-medium">
-                    {fmt(bill.water_unit_price)} VND
+                    {n(bill.water_unit_price)} VND
                   </span>
                 </div>
               </div>
               <p className="mt-2 text-right text-sm font-bold text-gray-900">
-                {t("tenantBills.subtotal")} {fmt(bill.water_total)} VND
+                {t("tenantBills.subtotal")} {n(bill.water_total)} VND
               </p>
             </div>
 
             {/* Total */}
-            <div className="rounded-md border-2 border-primary-200 bg-primary-50 p-4">
+            <div className="rounded-xl bg-primary-50 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-primary-700">
                   {t("bills.totalAmount")}
                 </h3>
                 <p className="text-xl font-bold text-primary-700">
-                  {fmt(bill.total_amount)} VND
+                  {n(bill.total_amount)} VND
                 </p>
               </div>
             </div>
@@ -174,7 +170,7 @@ function BillDetailPanel({
           {bill.status === "UNPAID" && (
             <Link
               href={`/tenant/pay/${bill.id}`}
-              className="mt-6 flex w-full items-center justify-center rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700"
+              className="mt-6 flex w-full items-center justify-center rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700"
             >
               {t("bills.payNow")}
             </Link>
@@ -190,7 +186,7 @@ function BillDetailPanel({
 /* ------------------------------------------------------------------ */
 
 export default function TenantBillsPage() {
-  const { t } = useLocaleStore();
+  const { t, n } = useLocaleStore();
   const [bills, setBills] = useState<Bill[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -224,7 +220,7 @@ export default function TenantBillsPage() {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
         {error}
       </div>
     );
@@ -232,8 +228,8 @@ export default function TenantBillsPage() {
 
   return (
     <>
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-        <div className="border-b border-gray-200 px-6 py-4">
+      <div className="rounded-xl bg-white shadow-sm">
+        <div className="border-b border-gray-100 px-6 py-4">
           <h2 className="text-lg font-semibold text-gray-800">{t("bills.allBills")}</h2>
         </div>
 
@@ -246,7 +242,7 @@ export default function TenantBillsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
+                <tr className="border-b border-gray-100 bg-gray-50">
                   <th className="px-6 py-3 font-medium text-gray-500">
                     {t("bills.month")}
                   </th>
@@ -273,7 +269,7 @@ export default function TenantBillsPage() {
                       {bill.room_number ?? "-"}
                     </td>
                     <td className="px-6 py-3 text-right font-semibold text-gray-900">
-                      {fmt(bill.total_amount)} VND
+                      {n(bill.total_amount)} VND
                     </td>
                     <td className="px-6 py-3">
                       <StatusBadge status={bill.status} />

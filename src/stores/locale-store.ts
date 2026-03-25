@@ -26,6 +26,7 @@ export interface LocaleState {
   locale: Locale;
   t: (key: string, params?: Record<string, string | number>) => string;
   te: (errorMsg: string | undefined) => string | undefined;
+  n: (value: number | string) => string;
   toggleLocale: () => void;
   setLocale: (locale: Locale) => void;
   hydrate: () => void;
@@ -57,6 +58,12 @@ export const useLocaleStore = create<LocaleState>((set, get) => ({
     const { locale } = get();
     const translated = getNestedValue(messages[locale], `errors.${errorMsg}`);
     return translated ?? errorMsg;
+  },
+
+  n: (value: number | string): string => {
+    const { locale } = get();
+    const numLocale = locale === "vi" ? "vi-VN" : "en-US";
+    return Number(value).toLocaleString(numLocale);
   },
 
   toggleLocale: () => {

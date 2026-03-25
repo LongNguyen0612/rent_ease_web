@@ -112,7 +112,7 @@ function AddTenantModal({
       <div className="fixed inset-0 z-50 bg-black/50" onClick={onClose} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div
-          className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl"
+          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="mb-4 flex items-center justify-between">
@@ -122,7 +122,7 @@ function AddTenantModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
               aria-label="Close"
             >
               <XMarkIcon className="h-5 w-5" />
@@ -130,7 +130,7 @@ function AddTenantModal({
           </div>
 
           {apiError && (
-            <p className="mb-4 rounded-md bg-red-50 p-3 text-center text-sm text-red-600">
+            <p className="mb-4 rounded-lg bg-red-50 p-3 text-center text-sm text-red-600">
               {apiError}
             </p>
           )}
@@ -150,7 +150,7 @@ function AddTenantModal({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
 
@@ -168,7 +168,7 @@ function AddTenantModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
 
@@ -177,14 +177,14 @@ function AddTenantModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
               >
                 {t("tenantMgmt.cancel")}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center justify-center rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex items-center justify-center rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <svg
@@ -245,7 +245,7 @@ function ConfirmRemoveModal({
       <div className="fixed inset-0 z-50 bg-black/50" onClick={onClose} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div
-          className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl"
+          className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl"
           onClick={(e) => e.stopPropagation()}
         >
           <h2 className="mb-2 text-lg font-semibold text-gray-900">
@@ -259,7 +259,7 @@ function ConfirmRemoveModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
             >
               {t("tenantMgmt.cancel")}
             </button>
@@ -267,7 +267,7 @@ function ConfirmRemoveModal({
               type="button"
               onClick={onConfirm}
               disabled={isSubmitting}
-              className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
             >
               {isSubmitting ? t("tenantMgmt.removing") : t("tenantMgmt.remove")}
             </button>
@@ -286,7 +286,7 @@ function DetailSkeleton() {
   return (
     <div className="animate-pulse space-y-6">
       <div className="h-6 w-48 rounded bg-gray-200" />
-      <div className="rounded-lg bg-white p-6 shadow-sm">
+      <div className="rounded-xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="h-8 w-32 rounded bg-gray-200" />
         <div className="mt-4 flex gap-4">
           <div className="h-5 w-24 rounded bg-gray-200" />
@@ -294,7 +294,7 @@ function DetailSkeleton() {
           <div className="h-5 w-24 rounded bg-gray-200" />
         </div>
       </div>
-      <div className="rounded-lg bg-white p-6 shadow-sm">
+      <div className="rounded-xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="h-6 w-40 rounded bg-gray-200" />
         <div className="mt-4 space-y-3">
           <div className="h-12 rounded bg-gray-200" />
@@ -313,7 +313,7 @@ export default function RoomDetailPage() {
   const router = useRouter();
   const params = useParams();
   const roomId = params.id as string;
-  const { t, te } = useLocaleStore();
+  const { t, te, n } = useLocaleStore();
 
   const [room, setRoom] = useState<Room | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -408,7 +408,7 @@ export default function RoomDetailPage() {
             {t("rooms.backToRooms")}
           </Link>
         </div>
-        <div className="rounded-lg bg-red-50 p-6 text-center">
+        <div className="rounded-xl bg-red-50 p-6 text-center">
           <p className="text-sm text-red-600">
             {error || t("rooms.roomNotFound")}
           </p>
@@ -439,7 +439,7 @@ export default function RoomDetailPage() {
       </div>
 
       {/* Header Card */}
-      <div className="mb-6 rounded-lg bg-white p-6 shadow-sm">
+      <div className="mb-6 rounded-xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
@@ -455,16 +455,22 @@ export default function RoomDetailPage() {
             <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600">
               <p>
                 <span className="font-medium text-gray-700">{t("rooms.rent")}</span>{" "}
-                {Number(room.room_price).toLocaleString()} {t("rooms.vndPerMonth")}
+                {n(room.room_price)} {t("rooms.vndPerMonth")}
               </p>
               <p>
                 <span className="font-medium text-gray-700">{t("rooms.electric")}</span>{" "}
-                {Number(room.electric_price_per_unit).toLocaleString()} {t("rooms.vndPerKwh")}
+                {n(room.electric_price_per_unit)} {t("rooms.vndPerKwh")}
               </p>
               <p>
                 <span className="font-medium text-gray-700">{t("rooms.water")}</span>{" "}
-                {Number(room.water_price_per_unit).toLocaleString()} {t("rooms.vndPerM3")}
+                {n(room.water_price_per_unit)} {t("rooms.vndPerM3")}
               </p>
+              {room.checkin_date && (
+                <p>
+                  <span className="font-medium text-gray-700">{t("rooms.checkin")}</span>{" "}
+                  {new Date(room.checkin_date).toLocaleDateString()}
+                </p>
+              )}
             </div>
           </div>
 
@@ -474,7 +480,7 @@ export default function RoomDetailPage() {
               onClick={() =>
                 router.push(`/dashboard/rooms/${roomId}/bills`)
               }
-              className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
             >
               <ClockIcon className="h-4 w-4" />
               {t("rooms.billingHistory")}
@@ -482,7 +488,7 @@ export default function RoomDetailPage() {
             <button
               type="button"
               onClick={() => router.push("/dashboard/rooms")}
-              className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
             >
               <ArrowLeftIcon className="h-4 w-4" />
               {t("rooms.back")}
@@ -492,7 +498,7 @@ export default function RoomDetailPage() {
       </div>
 
       {/* Tenants Section */}
-      <div className="rounded-lg bg-white p-6 shadow-sm">
+      <div className="rounded-xl bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">
             {t("tenantMgmt.tenantsCount", { count: room.tenants.length })}
@@ -500,7 +506,7 @@ export default function RoomDetailPage() {
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-md bg-primary-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
           >
             <PlusIcon className="h-4 w-4" />
             {t("tenantMgmt.addTenant")}
@@ -508,7 +514,7 @@ export default function RoomDetailPage() {
         </div>
 
         {room.tenants.length === 0 ? (
-          <div className="rounded-md border border-dashed border-gray-300 py-8 text-center">
+          <div className="rounded-lg border border-dashed border-gray-300 py-8 text-center">
             <UserIcon className="mx-auto h-10 w-10 text-gray-300" />
             <p className="mt-2 text-sm text-gray-500">
               {t("tenantMgmt.noTenants")}
@@ -519,43 +525,47 @@ export default function RoomDetailPage() {
             {room.tenants.map((tenant) => (
               <div
                 key={tenant.id}
-                className="flex items-center justify-between py-3"
+                className="py-3"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-100">
-                    <UserIcon className="h-5 w-5 text-primary-600" />
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-100">
+                      <UserIcon className="h-5 w-5 text-primary-600" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-gray-900">
+                        {tenant.name || t("tenantMgmt.unnamedTenant")}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {tenant.phone_number}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">
-                      {tenant.name || t("tenantMgmt.unnamedTenant")}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {tenant.phone_number}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={`/dashboard/rooms/${roomId}/tenant/${tenant.id}/documents`}
-                    className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-                  >
-                    <DocumentTextIcon className="h-3.5 w-3.5" />
-                    {t("tenantMgmt.viewDocuments")}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setRemovingTenant({
-                        phone: tenant.phone_number,
-                        name: tenant.name || tenant.phone_number,
-                      })
-                    }
-                    className="inline-flex items-center gap-1 rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
-                  >
-                    <TrashIcon className="h-3.5 w-3.5" />
-                    {t("tenantMgmt.remove")}
-                  </button>
+                  <div className="ml-2 flex shrink-0 items-center gap-2">
+                    <Link
+                      href={`/dashboard/rooms/${roomId}/tenant/${tenant.id}/documents`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+                      title={t("tenantMgmt.viewDocuments")}
+                    >
+                      <DocumentTextIcon className="h-4 w-4" />
+                      <span className="hidden sm:inline">{t("tenantMgmt.viewDocuments")}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRemovingTenant({
+                          phone: tenant.phone_number,
+                          name: tenant.name || tenant.phone_number,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                      title={t("tenantMgmt.remove")}
+                    >
+                      <TrashIcon className="h-4 w-4" />
+                      <span className="hidden sm:inline">{t("tenantMgmt.remove")}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
