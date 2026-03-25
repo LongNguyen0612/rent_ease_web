@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "LK Housing",
+    "title": "RoomPilot",
     "description": "Boarding house management dashboard"
   },
   "login": {
@@ -29,7 +29,11 @@
     "haveAccount": "Already registered? Login",
     "phoneNotFound": "Phone number not found. Contact your landlord.",
     "loginFailed": "Login failed. Try again.",
-    "registerFailed": "Registration failed. Try again."
+    "registerFailed": "Registration failed. Try again.",
+    "selectOrg": "Select Your Organization",
+    "selectOrgDesc": "Choose your organization to sign in",
+    "noOrgsAvailable": "No organizations available.",
+    "failedLoadOrgs": "Failed to load organizations."
   },
   "nav": {
     "rooms": "Rooms",

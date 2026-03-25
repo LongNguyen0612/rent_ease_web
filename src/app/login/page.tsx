@@ -2,47 +2,26 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/solid";
-import Image from "next/image";
+import { BuildingOffice2Icon } from "@heroicons/react/24/solid";
 import api from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLocaleStore } from "@/stores/locale-store";
 import LanguageToggle from "@/components/LanguageToggle";
 
-// --- Schemas ---
-
-const phoneSchema = z.object({
-  phone_number: z
-    .string()
-    .min(1, "Phone number is required")
-    .regex(
-      /^(0\d{9}|\+84\d{9}|admin)$/,
-      "Enter a valid Vietnamese phone number (0xxxxxxxxx or +84xxxxxxxxx)",
-    ),
-});
-
-const loginSchema = z.object({
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
-
-type PhoneFormData = z.infer<typeof phoneSchema>;
-type LoginFormData = z.infer<typeof loginSchema>;
-
-// --- Component ---
+interface OrgInfo {
+  name: string;
+  slug: string;
+  logo_url: string | null;
+}
 
 export default function LoginPage() {
   const router = useRouter();
-  const { isAuthenticated, role, setAuth, hydrate } = useAuthStore();
-  const { t, te } = useLocaleStore();
+  const { isAuthenticated, role, hydrate } = useAuthStore();
+  const { t } = useLocaleStore();
 
-  const [phase, setPhase] = useState<"phone" | "login" | "register">("phone");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [orgs, setOrgs] = useState<OrgInfo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // Hydrate auth state from localStorage on mount
   useEffect(() => {
@@ -69,325 +48,104 @@ export default function LoginPage() {
     }
   }, [isAuthenticated, role, redirectByRole]);
 
-  // Phone form
-  const phoneForm = useForm<PhoneFormData>({
-    resolver: zodResolver(phoneSchema),
-    defaultValues: { phone_number: "" },
-  });
-
-  // Login form (password)
-  const loginForm = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { password: "" },
-  });
-
-  // Register form (password) — reuses loginSchema
-  const registerForm = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { password: "" },
-  });
-
-  const handleCheckPhone = async (data: PhoneFormData) => {
-    setApiError(null);
-    setIsLoading(true);
-    try {
-      const res = await api.post("/api/auth/check-phone", {
-        phone_number: data.phone_number,
-      });
-      setPhoneNumber(data.phone_number);
-      const { registered, exists } = res.data;
-      if (registered) {
-        setPhase("login");
-      } else if (exists) {
-        setPhase("register");
-      } else {
-        setApiError(t("login.phoneNotFound"));
+  // Fetch org list
+  useEffect(() => {
+    const fetchOrgs = async () => {
+      try {
+        const res = await api.get("/api/org/list");
+        setOrgs(res.data);
+      } catch {
+        setError(t("login.failedLoadOrgs"));
+      } finally {
+        setLoading(false);
       }
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { detail?: string } } };
-      setApiError(
-        te(error.response?.data?.detail) || t("login.phoneNotFound"),
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleLogin = async (data: LoginFormData) => {
-    setApiError(null);
-    setIsLoading(true);
-    try {
-      const res = await api.post("/api/auth/login", {
-        phone_number: phoneNumber,
-        password: data.password,
-      });
-      const { access_token, role: userRole, org_id } = res.data;
-      setAuth(access_token, userRole, org_id);
-      redirectByRole(userRole);
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { detail?: string } } };
-      setApiError(
-        te(error.response?.data?.detail) || t("login.loginFailed"),
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleRegister = async (data: LoginFormData) => {
-    setApiError(null);
-    setIsLoading(true);
-    try {
-      const res = await api.post("/api/auth/register", {
-        phone_number: phoneNumber,
-        password: data.password,
-      });
-      const { access_token, role: userRole, org_id } = res.data;
-      setAuth(access_token, userRole, org_id);
-      redirectByRole(userRole);
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { detail?: string } } };
-      setApiError(
-        te(error.response?.data?.detail) || t("login.registerFailed"),
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleBackToPhone = () => {
-    setPhase("phone");
-    setApiError(null);
-    setShowPassword(false);
-    loginForm.reset();
-    registerForm.reset();
-  };
-
-  // Spinner element reused across buttons
-  const spinner = (
-    <svg
-      className="h-5 w-5 animate-spin text-white"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle
-        className="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="4"
-      />
-      <path
-        className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-      />
-    </svg>
-  );
-
-  const buttonClasses =
-    "flex w-full min-h-[48px] items-center justify-center rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
-
-  // Title and description per phase
-  const phaseTitle = () => {
-    switch (phase) {
-      case "phone":
-        return t("login.welcome");
-      case "login":
-        return t("login.loginTitle");
-      case "register":
-        return t("login.registerTitle");
-    }
-  };
-
-  const phaseDesc = () => {
-    switch (phase) {
-      case "phone":
-        return t("login.enterPhone");
-      case "login":
-        return t("login.loginDesc");
-      case "register":
-        return t("login.registerDesc");
-    }
-  };
-
-  // Password input with eye toggle
-  const passwordInput = (
-    formRegister: ReturnType<typeof loginForm.register>,
-    error?: string,
-  ) => (
-    <div className="mb-4">
-      <label
-        htmlFor="password"
-        className="mb-1 block text-sm font-medium text-gray-700"
-      >
-        {t("login.password")}
-      </label>
-      <div className="relative">
-        <input
-          id="password"
-          type={showPassword ? "text" : "password"}
-          placeholder={t("login.passwordPlaceholder")}
-          className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 pr-10 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
-          disabled={isLoading}
-          {...formRegister}
-        />
-        <button
-          type="button"
-          onClick={() => setShowPassword((v) => !v)}
-          className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
-          tabIndex={-1}
-        >
-          {showPassword ? (
-            <EyeSlashIcon className="h-5 w-5" />
-          ) : (
-            <EyeIcon className="h-5 w-5" />
-          )}
-        </button>
-      </div>
-      {error && (
-        <p className="mt-1 text-sm text-red-600">{error}</p>
-      )}
-    </div>
-  );
+    };
+    fetchOrgs();
+  }, [t]);
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="absolute right-4 top-4"><LanguageToggle /></div>
+      <div className="absolute right-4 top-4">
+        <LanguageToggle />
+      </div>
       <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-        {/* Logo */}
+        {/* Header */}
         <div className="mb-6 flex flex-col items-center">
-          <Image src="/logo.png" alt="LK Housing" width={80} height={80} className="rounded-lg" />
+          <BuildingOffice2Icon className="h-16 w-16 text-primary-600" />
           <h1 className="mt-3 text-2xl font-bold text-primary-600">
-            LK Housing
+            {t("login.selectOrg")}
           </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            {t("login.selectOrgDesc")}
+          </p>
         </div>
 
-        {/* Title & subtitle */}
-        <h2 className="mb-1 text-center text-lg font-semibold text-gray-800">
-          {phaseTitle()}
-        </h2>
-        <p className="mb-6 text-center text-sm text-gray-500">
-          {phaseDesc()}
-        </p>
-
-        {/* Phone display for non-phone phases */}
-        {phase !== "phone" && (
-          <div className="mb-4 rounded-md bg-gray-100 px-3 py-2 text-center text-sm font-medium text-gray-700">
-            {phoneNumber}
+        {/* Loading */}
+        {loading && (
+          <div className="flex justify-center py-8">
+            <svg
+              className="h-8 w-8 animate-spin text-primary-600"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+              />
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              />
+            </svg>
           </div>
         )}
 
-        {/* Error message */}
-        {apiError && (
+        {/* Error */}
+        {error && (
           <p className="mb-4 rounded-md bg-red-50 p-3 text-center text-sm text-red-600">
-            {apiError}
+            {error}
           </p>
         )}
 
-        {/* Phase: Phone Input */}
-        {phase === "phone" && (
-          <form onSubmit={phoneForm.handleSubmit(handleCheckPhone)}>
-            <div className="mb-4">
-              <label
-                htmlFor="phone_number"
-                className="mb-1 block text-sm font-medium text-gray-700"
-              >
-                {t("login.phoneLabel")}
-              </label>
-              <input
-                id="phone_number"
-                type="tel"
-                placeholder="0912345678"
-                className="w-full rounded-lg border-0 bg-gray-50 px-3 py-2 text-gray-900 placeholder-gray-400 ring-1 ring-inset ring-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
-                disabled={isLoading}
-                {...phoneForm.register("phone_number")}
-              />
-              {phoneForm.formState.errors.phone_number && (
-                <p className="mt-1 text-sm text-red-600">
-                  {phoneForm.formState.errors.phone_number.message}
-                </p>
-              )}
-            </div>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className={buttonClasses}
-            >
-              {isLoading ? spinner : t("login.continue")}
-            </button>
-          </form>
+        {/* Org cards */}
+        {!loading && !error && orgs.length === 0 && (
+          <p className="text-center text-sm text-gray-500">
+            {t("login.noOrgsAvailable")}
+          </p>
         )}
 
-        {/* Phase: Login (password) */}
-        {phase === "login" && (
-          <form onSubmit={loginForm.handleSubmit(handleLogin)}>
-            {passwordInput(
-              loginForm.register("password"),
-              loginForm.formState.errors.password?.message,
-            )}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className={buttonClasses}
-            >
-              {isLoading ? spinner : t("login.loginButton")}
-            </button>
-            <div className="mt-4 text-center">
+        {!loading && orgs.length > 0 && (
+          <div className="space-y-3">
+            {orgs.map((org) => (
               <button
-                type="button"
-                onClick={handleBackToPhone}
-                disabled={isLoading}
-                className="text-sm text-primary-600 hover:text-primary-700 hover:underline disabled:opacity-60"
+                key={org.slug}
+                onClick={() => router.push(`/${org.slug}/login`)}
+                className="flex w-full items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 text-left transition hover:border-primary-300 hover:bg-primary-50 hover:shadow-sm"
               >
-                &larr; {t("login.backToPhone")}
+                {org.logo_url ? (
+                  <img
+                    src={org.logo_url}
+                    alt={org.name}
+                    className="h-12 w-12 rounded-lg object-cover"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary-100">
+                    <BuildingOffice2Icon className="h-7 w-7 text-primary-600" />
+                  </div>
+                )}
+                <div>
+                  <p className="font-semibold text-gray-800">{org.name}</p>
+                  <p className="text-sm text-gray-500">/{org.slug}/login</p>
+                </div>
               </button>
-            </div>
-          </form>
-        )}
-
-        {/* Phase: Register (set password) */}
-        {phase === "register" && (
-          <form onSubmit={registerForm.handleSubmit(handleRegister)}>
-            {passwordInput(
-              registerForm.register("password"),
-              registerForm.formState.errors.password?.message,
-            )}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className={buttonClasses}
-            >
-              {isLoading ? spinner : t("login.registerButton")}
-            </button>
-            <div className="mt-4 text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setApiError(null);
-                  setShowPassword(false);
-                  registerForm.reset();
-                  setPhase("login");
-                }}
-                disabled={isLoading}
-                className="text-sm text-primary-600 hover:text-primary-700 hover:underline disabled:opacity-60"
-              >
-                {t("login.haveAccount")}
-              </button>
-            </div>
-            <div className="mt-2 text-center">
-              <button
-                type="button"
-                onClick={handleBackToPhone}
-                disabled={isLoading}
-                className="text-sm text-primary-600 hover:text-primary-700 hover:underline disabled:opacity-60"
-              >
-                &larr; {t("login.backToPhone")}
-              </button>
-            </div>
-          </form>
+            ))}
+          </div>
         )}
       </div>
     </div>

@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "LK Housing",
+  title: "RoomPilot",
   description: "Boarding house management dashboard",
   icons: {
     icon: "/favicon.ico",

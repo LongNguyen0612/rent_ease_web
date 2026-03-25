@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "LK Housing",
+    "title": "RoomPilot",
     "description": "Bảng điều khiển quản lý nhà trọ"
   },
   "login": {
@@ -29,7 +29,11 @@
     "haveAccount": "Đã có tài khoản? Đăng nhập",
     "phoneNotFound": "Không tìm thấy số điện thoại. Liên hệ chủ nhà.",
     "loginFailed": "Đăng nhập thất bại. Vui lòng thử lại.",
-    "registerFailed": "Đăng ký thất bại. Vui lòng thử lại."
+    "registerFailed": "Đăng ký thất bại. Vui lòng thử lại.",
+    "selectOrg": "Chọn tổ chức của bạn",
+    "selectOrgDesc": "Chọn tổ chức để đăng nhập",
+    "noOrgsAvailable": "Không có tổ chức nào.",
+    "failedLoadOrgs": "Không thể tải danh sách tổ chức."
   },
   "nav": {
     "rooms": "Phòng",
