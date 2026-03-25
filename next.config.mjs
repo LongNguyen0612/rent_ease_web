@@ -7,6 +7,10 @@ const nextConfig = {
         hostname: "img.vietqr.io",
         pathname: "/image/**",
       },
+      {
+        protocol: "https",
+        hostname: "**.amazonaws.com",
+      },
     ],
   },
   async rewrites() {

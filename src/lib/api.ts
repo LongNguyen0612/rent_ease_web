@@ -25,7 +25,7 @@ api.interceptors.response.use(
     if (
       error.response?.status === 401 &&
       typeof window !== "undefined" &&
-      !window.location.pathname.startsWith("/login")
+      !window.location.pathname.includes("/login")
     ) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
