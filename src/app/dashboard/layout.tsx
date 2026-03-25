@@ -12,6 +12,7 @@ import {
   Bars3Icon,
   XMarkIcon,
   BookOpenIcon,
+  ChartBarIcon,
 } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import { useAuthStore } from "@/stores/auth-store";
@@ -35,6 +36,7 @@ const navItemKeys: NavItem[] = [
     href: "/dashboard/scan",
     icon: DocumentMagnifyingGlassIcon,
   },
+  { key: "nav.reports", href: "/dashboard/reports", icon: ChartBarIcon },
   { key: "nav.settings", href: "/dashboard/settings", icon: CogIcon },
 ];
 
@@ -56,7 +58,7 @@ export default function DashboardLayout({
     hydrate: hydrateSidebar,
   } = useSidebarStore();
 
-  const [landlordName, setLandlordName] = useState<string | null>(null);
+  const [orgName, setOrgName] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
 
@@ -79,18 +81,18 @@ export default function DashboardLayout({
     }
   }, [hydrated, router]);
 
-  // Fetch landlord name
+  // Fetch org settings (name for sidebar branding + avatar)
   useEffect(() => {
     if (!hydrated) return;
     const token = localStorage.getItem("token");
     if (!token) return;
     api
-      .get<LandlordSettings>("/api/landlord/settings")
+      .get<LandlordSettings>("/api/org/settings")
       .then((res) => {
-        setLandlordName(res.data.name ?? "Landlord");
+        setOrgName(res.data.name ?? "Landlord");
       })
       .catch(() => {
-        setLandlordName("Landlord");
+        setOrgName("Landlord");
       });
   }, [hydrated]);
 
@@ -152,15 +154,20 @@ export default function DashboardLayout({
         `}
       >
         {/* Branding */}
-        <div className="flex h-16 shrink-0 items-center border-b border-gray-200 px-4">
+        <div className="flex shrink-0 items-center border-b border-gray-200 px-4 py-3">
           {!isCollapsed && (
-            <div className="flex items-center gap-2">
-              <Image src="/logo.png" alt="LK Housing" width={32} height={32} className="rounded" />
-              <span className="text-xl font-bold text-primary-600">LK Housing</span>
+            <div className="flex items-center gap-2 min-w-0">
+              <Image src="/logo.png" alt="Logo" width={32} height={32} className="shrink-0 rounded" />
+              <div className="min-w-0">
+                <span className="block text-xl font-bold leading-tight text-primary-600">LK Housing</span>
+                {orgName && (
+                  <span className="block truncate text-xs text-gray-500">{orgName}</span>
+                )}
+              </div>
             </div>
           )}
           {isCollapsed && (
-            <Image src="/logo.png" alt="LK" width={32} height={32} className="mx-auto rounded" />
+            <Image src="/logo.png" alt="Logo" width={32} height={32} className="mx-auto rounded" />
           )}
           {/* Mobile close button */}
           <button
@@ -253,10 +260,10 @@ export default function DashboardLayout({
                 className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition hover:bg-gray-100"
               >
                 <span className="hidden text-sm text-gray-600 sm:inline">
-                  {landlordName}
+                  {orgName}
                 </span>
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-sm font-semibold text-primary-700">
-                  {landlordName ? landlordName.charAt(0).toUpperCase() : "L"}
+                  {orgName ? orgName.charAt(0).toUpperCase() : "L"}
                 </div>
               </button>
               {avatarOpen && (
@@ -264,7 +271,7 @@ export default function DashboardLayout({
                   <div className="fixed inset-0 z-40" onClick={() => setAvatarOpen(false)} />
                   <div className="absolute right-0 z-50 mt-1 w-48 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
                     <div className="border-b border-gray-100 px-4 py-2">
-                      <p className="text-sm font-medium text-gray-800">{landlordName}</p>
+                      <p className="text-sm font-medium text-gray-800">{orgName}</p>
                       <p className="text-xs text-gray-500">{t("nav.landlord")}</p>
                     </div>
                     <button
