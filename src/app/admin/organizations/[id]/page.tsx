@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, Fragment } from "react";
+import { useState, useEffect, useCallback, useRef, Fragment } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -19,6 +19,7 @@ import {
   PhotoIcon,
   ArrowUpTrayIcon,
 } from "@heroicons/react/24/outline";
+import QRCode from "qrcode";
 import api from "@/lib/api";
 import { useLocaleStore } from "@/stores/locale-store";
 import type { OrganizationDetail, UserSummary } from "@/types";
@@ -291,7 +292,25 @@ function QrCodeModal({
   orgName: string;
 }) {
   const { t } = useLocaleStore();
-  const url = `https://roompilot.site/${orgSlug}`;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const url = `https://roompilot.site/${orgSlug}/login`;
+
+  useEffect(() => {
+    if (isOpen && canvasRef.current) {
+      QRCode.toCanvas(canvasRef.current, url, {
+        width: 200,
+        margin: 2,
+      });
+    }
+  }, [isOpen, url]);
+
+  const handleDownload = () => {
+    if (!canvasRef.current) return;
+    const link = document.createElement("a");
+    link.download = `${orgSlug}-qr.png`;
+    link.href = canvasRef.current.toDataURL("image/png");
+    link.click();
+  };
 
   if (!isOpen) return null;
 
@@ -322,14 +341,7 @@ function QrCodeModal({
 
           <div className="flex flex-col items-center">
             <div className="mb-4 rounded-lg border border-gray-200 p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`}
-                alt={`QR code for ${orgName}`}
-                width={200}
-                height={200}
-                className="h-[200px] w-[200px]"
-              />
+              <canvas ref={canvasRef} />
             </div>
             <p className="mb-1 text-sm font-medium text-gray-900">{orgName}</p>
             <a
@@ -342,11 +354,18 @@ function QrCodeModal({
             </a>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 flex gap-3">
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="flex-1 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-700"
+            >
+              {t("admin.downloadQr")}
+            </button>
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
             >
               {t("common.close")}
             </button>

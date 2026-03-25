@@ -382,6 +382,7 @@
     "failedLoadOrg": "Tải thông tin tổ chức thất bại.",
     "generateQr": "Tạo mã QR",
     "qrCode": "Mã QR",
+    "downloadQr": "Tải PNG",
     "orgLogo": "Logo tổ chức",
     "noLogo": "Chưa tải logo lên",
     "uploadLogo": "Tải logo lên",

@@ -382,6 +382,7 @@
     "failedLoadOrg": "Failed to load organization.",
     "generateQr": "Generate QR",
     "qrCode": "QR Code",
+    "downloadQr": "Download PNG",
     "orgLogo": "Organization Logo",
     "noLogo": "No logo uploaded",
     "uploadLogo": "Upload Logo",
