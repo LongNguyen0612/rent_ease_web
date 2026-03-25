@@ -381,7 +381,14 @@
     "failedCreateLandlord": "Tạo chủ nhà thất bại. Vui lòng thử lại.",
     "failedLoadOrg": "Tải thông tin tổ chức thất bại.",
     "generateQr": "Tạo mã QR",
-    "qrCode": "Mã QR"
+    "qrCode": "Mã QR",
+    "orgLogo": "Logo tổ chức",
+    "noLogo": "Chưa tải logo lên",
+    "uploadLogo": "Tải logo lên",
+    "uploading": "Đang tải...",
+    "logoUploaded": "Tải logo thành công!",
+    "failedUploadLogo": "Tải logo thất bại. Thử lại.",
+    "logoRequirements": "JPG hoặc PNG, tối đa 2MB"
   },
   "common": {
     "cancel": "Hủy",

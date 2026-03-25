@@ -16,6 +16,8 @@ import {
   BanknotesIcon,
   BoltIcon,
   QrCodeIcon,
+  PhotoIcon,
+  ArrowUpTrayIcon,
 } from "@heroicons/react/24/outline";
 import api from "@/lib/api";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -397,6 +399,7 @@ export default function OrganizationDetailPage() {
   const [isLandlordModalOpen, setIsLandlordModalOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
 
   const fetchOrg = useCallback(async () => {
     setIsLoading(true);
@@ -421,6 +424,40 @@ export default function OrganizationDetailPage() {
     setIsLandlordModalOpen(false);
     setToast(t("admin.landlordCreated"));
     fetchOrg();
+  };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setToast(t("admin.failedUploadLogo"));
+      return;
+    }
+
+    // Validate file size (2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      setToast(t("admin.failedUploadLogo"));
+      return;
+    }
+
+    setIsUploadingLogo(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      await api.post(`/api/admin/organizations/${orgId}/logo`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      setToast(t("admin.logoUploaded"));
+      fetchOrg();
+    } catch {
+      setToast(t("admin.failedUploadLogo"));
+    } finally {
+      setIsUploadingLogo(false);
+      // Reset the input so the same file can be re-selected
+      e.target.value = "";
+    }
   };
 
   const formatCurrency = (value: number) =>
@@ -532,6 +569,46 @@ export default function OrganizationDetailPage() {
           <p className="mt-1 text-2xl font-bold text-gray-900">
             {formatCurrency(org.water_price_per_unit)}
           </p>
+        </div>
+      </div>
+
+      {/* Logo Section */}
+      <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
+        <h3 className="mb-4 text-lg font-semibold text-gray-900">
+          {t("admin.orgLogo")}
+        </h3>
+        <div className="flex items-center gap-6">
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+            {org.logo_url ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={org.logo_url}
+                alt={`${org.name} logo`}
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <PhotoIcon className="h-10 w-10 text-gray-300" />
+            )}
+          </div>
+          <div>
+            {!org.logo_url && (
+              <p className="mb-2 text-sm text-gray-500">{t("admin.noLogo")}</p>
+            )}
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60">
+              <ArrowUpTrayIcon className="h-4 w-4" />
+              {isUploadingLogo ? t("admin.uploading") : t("admin.uploadLogo")}
+              <input
+                type="file"
+                accept="image/jpeg,image/png"
+                className="hidden"
+                onChange={handleLogoUpload}
+                disabled={isUploadingLogo}
+              />
+            </label>
+            <p className="mt-1 text-xs text-gray-400">
+              {t("admin.logoRequirements")}
+            </p>
+          </div>
         </div>
       </div>
 

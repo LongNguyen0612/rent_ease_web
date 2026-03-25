@@ -381,7 +381,14 @@
     "failedCreateLandlord": "Failed to create landlord. Try again.",
     "failedLoadOrg": "Failed to load organization.",
     "generateQr": "Generate QR",
-    "qrCode": "QR Code"
+    "qrCode": "QR Code",
+    "orgLogo": "Organization Logo",
+    "noLogo": "No logo uploaded",
+    "uploadLogo": "Upload Logo",
+    "uploading": "Uploading...",
+    "logoUploaded": "Logo uploaded successfully!",
+    "failedUploadLogo": "Failed to upload logo. Try again.",
+    "logoRequirements": "JPG or PNG, max 2MB"
   },
   "common": {
     "cancel": "Cancel",

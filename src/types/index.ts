@@ -103,6 +103,7 @@ export interface OrganizationDetail extends OrganizationSummary {
   water_price_per_unit: number;
   bank_account_number: string;
   bank_name: string;
+  logo_url: string | null;
   landlords: UserSummary[];
 }
 
