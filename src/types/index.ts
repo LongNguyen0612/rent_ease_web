@@ -79,6 +79,7 @@ export interface Document {
 export interface LandlordSettings {
   id: string;
   name: string | null;
+  logo_url: string | null;
   phone_number: string;
   bank_account_number: string | null;
   bank_name: string | null;

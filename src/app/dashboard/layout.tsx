@@ -13,8 +13,9 @@ import {
   XMarkIcon,
   BookOpenIcon,
   ChartBarIcon,
+  BuildingOffice2Icon,
 } from "@heroicons/react/24/outline";
-import Image from "next/image";
+
 import { useAuthStore } from "@/stores/auth-store";
 import { useSidebarStore } from "@/stores/sidebar-store";
 import { useLocaleStore } from "@/stores/locale-store";
@@ -59,6 +60,7 @@ export default function DashboardLayout({
   } = useSidebarStore();
 
   const [orgName, setOrgName] = useState<string | null>(null);
+  const [orgLogoUrl, setOrgLogoUrl] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
 
@@ -90,6 +92,7 @@ export default function DashboardLayout({
       .get<LandlordSettings>("/api/org/settings")
       .then((res) => {
         setOrgName(res.data.name ?? "Landlord");
+        setOrgLogoUrl(res.data.logo_url ?? null);
       })
       .catch(() => {
         setOrgName("Landlord");
@@ -157,17 +160,24 @@ export default function DashboardLayout({
         <div className="flex shrink-0 items-center border-b border-gray-200 px-4 py-3">
           {!isCollapsed && (
             <div className="flex items-center gap-2 min-w-0">
-              <Image src="/logo.png" alt="Logo" width={32} height={32} className="shrink-0 rounded" />
+              {orgLogoUrl ? (
+                <img src={orgLogoUrl} alt="Logo" width={32} height={32} className="shrink-0 rounded object-cover" />
+              ) : (
+                <BuildingOffice2Icon className="h-8 w-8 shrink-0 text-primary-500" />
+              )}
               <div className="min-w-0">
-                <span className="block text-xl font-bold leading-tight text-primary-600">LK Housing</span>
-                {orgName && (
-                  <span className="block truncate text-xs text-gray-500">{orgName}</span>
-                )}
+                <span className="block text-xl font-bold leading-tight text-primary-600 truncate">
+                  {orgName ?? "Dashboard"}
+                </span>
               </div>
             </div>
           )}
           {isCollapsed && (
-            <Image src="/logo.png" alt="Logo" width={32} height={32} className="mx-auto rounded" />
+            orgLogoUrl ? (
+              <img src={orgLogoUrl} alt="Logo" width={32} height={32} className="mx-auto rounded object-cover" />
+            ) : (
+              <BuildingOffice2Icon className="mx-auto h-8 w-8 text-primary-500" />
+            )
           )}
           {/* Mobile close button */}
           <button
